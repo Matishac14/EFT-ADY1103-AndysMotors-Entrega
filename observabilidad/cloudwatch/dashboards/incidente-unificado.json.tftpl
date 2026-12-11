@@ -1,0 +1,116 @@
+{
+  "widgets": [
+    {
+      "type": "text",
+      "x": 0,
+      "y": 0,
+      "width": 24,
+      "height": 2,
+      "properties": {
+        "markdown": "# Andys Motors · Incidente INC-2026-1114 (logs centralizados)\nLogs de las 6 plataformas (`/andysmotors/plataformas`) → métricas `${namespace}`. Orden: alarmas → conteos → tendencia → latencia desde logs → eventos."
+      }
+    },
+    {
+      "type": "alarm",
+      "x": 0,
+      "y": 2,
+      "width": 8,
+      "height": 4,
+      "properties": {
+        "title": "Estado de las alarmas",
+        "alarms": [
+          "${alarm_agenda_arn}",
+          "${alarm_crm_arn}",
+          "${alarm_pagos_rechazos_arn}",
+          "${alarm_pagos_lentos_arn}"
+        ]
+      }
+    },
+    {
+      "type": "metric",
+      "x": 8,
+      "y": 2,
+      "width": 16,
+      "height": 4,
+      "properties": {
+        "title": "Eventos de falla (suma cada 5 min)",
+        "region": "${region}",
+        "view": "singleValue",
+        "stat": "Sum",
+        "period": 300,
+        "sparkline": true,
+        "metrics": [
+          ["${namespace}", "AgendamientosDescartados", { "label": "Agendamientos descartados" }],
+          ["${namespace}", "OportunidadesSinCliente", { "label": "Oportunidades sin cliente" }],
+          ["${namespace}", "PagosRechazados", { "label": "Pagos rechazados (402)" }],
+          ["${namespace}", "PagosLentos", { "label": "Pagos > 2 s" }]
+        ]
+      }
+    },
+    {
+      "type": "metric",
+      "x": 0,
+      "y": 6,
+      "width": 12,
+      "height": 6,
+      "properties": {
+        "title": "Fallas de negocio por minuto",
+        "region": "${region}",
+        "view": "timeSeries",
+        "stat": "Sum",
+        "period": 60,
+        "yAxis": { "left": { "label": "eventos por minuto", "min": 0 } },
+        "annotations": {
+          "horizontal": [
+            { "label": "Alarma agenda/CRM (>= 1)", "value": 1, "color": "#d62728" }
+          ]
+        },
+        "metrics": [
+          ["${namespace}", "AgendamientosDescartados", { "label": "Agendamientos descartados", "color": "#d62728" }],
+          ["${namespace}", "OportunidadesSinCliente", { "label": "Oportunidades sin cliente", "color": "#9467bd" }],
+          ["${namespace}", "PagosRechazados", { "label": "Pagos rechazados", "color": "#ff7f0e" }],
+          ["${namespace}", "PagosLentos", { "label": "Pagos lentos", "color": "#1f77b4" }]
+        ]
+      }
+    },
+    {
+      "type": "log",
+      "x": 12,
+      "y": 6,
+      "width": 12,
+      "height": 6,
+      "properties": {
+        "title": "Latencia p95 por plataforma desde los logs (ms)",
+        "region": "${region}",
+        "view": "timeSeries",
+        "query": "SOURCE '${log_group}'\n| filter mensaje = \"peticion atendida\"\n| stats pct(duracion_ms, 95) as p95_ms by bin(1m), servicio"
+      }
+    },
+    {
+      "type": "log",
+      "x": 0,
+      "y": 12,
+      "width": 12,
+      "height": 6,
+      "properties": {
+        "title": "Eventos warn/error por plataforma y mensaje",
+        "region": "${region}",
+        "view": "bar",
+        "query": "SOURCE '${log_group}'\n| filter nivel = \"warn\" or nivel = \"error\"\n| stats count(*) as eventos by servicio, mensaje\n| sort eventos desc"
+      }
+    },
+    {
+      "type": "log",
+      "x": 12,
+      "y": 12,
+      "width": 12,
+      "height": 6,
+      "properties": {
+        "title": "Ultimos eventos criticos (con request_id)",
+        "region": "${region}",
+        "view": "table",
+        "query": "SOURCE '${log_group}'\n| fields @timestamp, servicio, nivel, mensaje, sucursal, request_id\n| filter nivel = \"warn\" or nivel = \"error\"\n| sort @timestamp desc\n| limit 25"
+      }
+    }
+  ]
+}

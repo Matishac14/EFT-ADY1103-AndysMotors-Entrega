@@ -1,0 +1,12 @@
+# Origen de datos provisionado: existe desde el primer arranque, sin pasos manuales.
+apiVersion: 1
+
+datasources:
+  - name: Prometheus
+    uid: prometheus            # los dashboards JSON referencian este uid
+    type: prometheus
+    access: proxy
+    url: http://localhost:9090 # Grafana usa network_mode: host
+    isDefault: true
+    jsonData:
+      timeInterval: 15s        # igual al scrape_interval de prometheus.yml

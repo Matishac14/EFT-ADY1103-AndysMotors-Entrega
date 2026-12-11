@@ -1,0 +1,30 @@
+#!/bin/bash
+# user-data EC2 APP — solo base + demo del caso.
+# NO instala ni configura CloudWatch Agent (JSON en observabilidad/cloudwatch/agent/).
+# NO monta exporters de monitoreo: eso se hace a mano en el lab.
+set -euxo pipefail
+exec > >(tee /var/log/user-data-app.log) 2>&1
+
+dnf install -y docker git
+systemctl enable --now docker
+usermod -aG docker ec2-user
+
+mkdir -p /usr/local/lib/docker/cli-plugins
+curl -fsSL https://github.com/docker/compose/releases/download/v2.29.7/docker-compose-linux-x86_64 \
+  -o /usr/local/lib/docker/cli-plugins/docker-compose
+chmod +x /usr/local/lib/docker/cli-plugins/docker-compose
+
+mkdir -p /var/log/andysmotors /opt/andysmotors
+cd /opt/andysmotors
+git clone --depth 1 ${demo_repo_url} ADY1103-Activities
+cd ADY1103-Activities/Casos/AndysMotors/demo
+
+cp .env.example .env
+sed -i 's/^DB_PASSWORD=.*/DB_PASSWORD=${db_password}/' .env
+sed -i 's/^ANDYS_ADMIN_TOKEN=.*/ANDYS_ADMIN_TOKEN=${admin_token}/' .env
+
+docker build -t andys-motors:local ./app
+docker compose --profile todo up -d
+
+echo "=== APP lista (solo demo). Agent CW / node_exporter: configurar a mano ==="
+docker ps

@@ -1,0 +1,20 @@
+#!/bin/bash
+# user-data EC2 MON — solo base (Docker + Compose).
+# NO instala Prometheus/Grafana ni escribe prometheus.yml ni dashboards.
+# Configs de referencia en el repo: observabilidad/prometheus/, observabilidad/grafana/
+set -euxo pipefail
+exec > >(tee /var/log/user-data-mon.log) 2>&1
+
+dnf install -y docker git
+systemctl enable --now docker
+usermod -aG docker ec2-user
+
+mkdir -p /usr/local/lib/docker/cli-plugins
+curl -fsSL https://github.com/docker/compose/releases/download/v2.29.7/docker-compose-linux-x86_64 \
+  -o /usr/local/lib/docker/cli-plugins/docker-compose
+chmod +x /usr/local/lib/docker/cli-plugins/docker-compose
+
+mkdir -p /opt/monitoring
+echo "=== MON lista (solo Docker). Prometheus/Grafana/dashboards: configurar a mano ==="
+docker version
+docker compose version

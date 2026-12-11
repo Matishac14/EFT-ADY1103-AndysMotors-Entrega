@@ -1,0 +1,13 @@
+# Carga automática de JSON exportados en monitoring/grafana/dashboards/.
+# Hoy la carpeta está vacía (dashboards se arman en la UI y luego se exportan aquí).
+apiVersion: 1
+
+providers:
+  - name: andysmotors-eft
+    type: file
+    disableDeletion: false
+    allowUiUpdates: true
+    updateIntervalSeconds: 30
+    options:
+      path: /var/lib/grafana/dashboards
+      foldersFromFilesStructure: false

@@ -1,0 +1,17 @@
+# Secretos y estado local
+observabilidad/.env
+caso/demo/.env
+terraform/terraform.tfvars
+terraform/*.tfstate
+terraform/*.tfstate.*
+terraform/.terraform/
+terraform/*.tfplan
+*.pem
+.aws-credentials
+
+# Sistema / build
+.DS_Store
+__pycache__/
+node_modules/
+*.log
+!.gitkeep

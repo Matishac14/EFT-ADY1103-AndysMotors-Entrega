@@ -1,0 +1,39 @@
+{
+	"Name": "AndysMotors-EP4-Escenario-B",
+	"Total Cost": {
+		"monthly": "165.98",
+		"upfront": "0.00",
+		"12 months": "1991.76"
+	},
+	"Metadata": {
+		"Currency": "USD",
+		"Locale": "en_US",
+		"Created On": "27/11/2026",
+		"Legal Disclaimer": "AWS Pricing Calculator provides only an estimate of your AWS fees and doesn't include any taxes that might apply. Your actual fees depend on a variety of factors, including your actual usage of AWS services.",
+		"Share Url": "https://calculator.aws/#/estimate?id=6716bd5e65b0963c222bbb17880ac680c5bf2f22"
+	},
+	"Groups": {
+		"Services": [
+			{
+				"Service Name": "Amazon CloudWatch",
+				"Region": "US East (N. Virginia)",
+				"Status": "",
+				"Service Cost": {
+					"monthly": "165.98",
+					"upfront": "0.00",
+					"12 months": "1991.70"
+				},
+				"Properties": {
+					"Number of mobile OTEL events and spans or spans per visit": "70",
+					"Mobile sampling rate": "1",
+					"Number of Metrics (includes detailed and custom metrics)": "50",
+					"Number of other API requests": "1296000",
+					"Standard Logs: Data Ingested": "270 GB",
+					"Number of Dashboards": "3",
+					"Number of Standard Resolution Alarm Metrics": "12",
+					"Number of High Resolution Alarm Metrics": "2"
+				}
+			}
+		]
+	}
+}

@@ -1,0 +1,10 @@
+# cp terraform.tfvars.example terraform.tfvars
+# admin_cidr: curl -s https://checkip.amazonaws.com  →  agregar /32
+
+aws_region             = "us-east-1"
+key_name               = "vockey"
+admin_cidr             = "190.114.42.6/32"
+alert_email            = "ma.fernandezz@duocuc.cl"
+grafana_admin_password = "CambiaEsta.Clave_2026"
+# admin_token  = "andys-lab"
+# db_password  = "Andys.Lab_2026"

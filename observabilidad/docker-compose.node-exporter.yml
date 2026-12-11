@@ -1,0 +1,20 @@
+# ---------------------------------------------------------------------------
+# node_exporter — se ejecuta en la EC2 APP (AC-1).
+# Prometheus (EC2 mon) scrapea APP_PRIVATE_IP:9100.
+#
+# Uso (en la app):
+#   docker compose -f observabilidad/docker-compose.node-exporter.yml up -d
+# ---------------------------------------------------------------------------
+
+services:
+  node_exporter:
+    image: prom/node-exporter:v1.8.2
+    container_name: eft-node-exporter
+    restart: unless-stopped
+    network_mode: host
+    pid: host
+    command:
+      - "--path.rootfs=/host"
+      - "--web.listen-address=:9100"
+    volumes:
+      - /:/host:ro,rslave
