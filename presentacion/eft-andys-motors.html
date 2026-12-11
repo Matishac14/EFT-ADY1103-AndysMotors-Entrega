@@ -1,0 +1,2833 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>EFT ADY1103 · Andys Motors · Plan de Observabilidad | DUOC UC V2</title>
+  <!-- Regla 4: Mermaid.js vía CDN en el <head> exclusivamente para diagramas técnicos y lógicos -->
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+  <style>
+    /* ==========================================================================
+       DUOC UC 2026 - Official Corporate Presentation Theme (HTML Engine V2)
+       Identidad Visual: Negro Grafito (#1A1D20) + Amarillo DUOC (#FFB71B) + Gris (#E6E7E8)
+       Ingeniería Anti-Truncamiento + Mermaid.js Institucional + Multi-OS (Win/macOS)
+       ========================================================================== */
+    :root {
+      /* 1. Paleta Institucional Heredada de V1 (No Negociable) */
+      --duoc-yellow:      #FFB71B; /* Amarillo Institucional DUOC */
+      --duoc-yellow-alt:  #FFB800; /* Variante sRGB PPTX */
+      --duoc-navy:        #002B49; /* Azul Marino Oficial (exclusivo logo institucional) */
+      --duoc-blue:        #156082; /* Azul Acero Secundario */
+      --duoc-dark:        #1A1D20; /* Negro Grafito / Carbón Institucional Principal */
+      --duoc-dark-soft:   #26292E; /* Negro Grafito Suave para contrastes internos */
+      --duoc-dark-legacy: #262626; /* Gris Carbón sRGB PPTX V1 */
+      --duoc-gray-card:   #E6E7E8; /* Gris Fondo Obligatorio de Tarjetas */
+      --duoc-gray-text:   #4A4E52; /* Gris Legible de Subtítulos y Metadatos */
+      --duoc-gray-sub:    #7F8083; /* Gris Secundario V1 */
+      --duoc-gray-light:  #F6F7F9; /* Gris Suave para Fondos Internos */
+      --duoc-white:       #FFFFFF; /* Blanco Puro */
+      --duoc-green:       #196B24; /* Verde Éxito / Cumplimiento */
+      --duoc-border:      #D5D8DC; /* Borde Institucional */
+
+      /* Sombras y acabados corporativos */
+      --shadow-card:      0 0.375rem 1.25rem rgba(26, 29, 32, 0.06);
+      --shadow-elevated:  0 0.875rem 2.25rem rgba(26, 29, 32, 0.12);
+
+      /* 2. Stack Tipográfico con Fallbacks OS-Native (Windows / macOS) */
+      --font-family:      'InstitucionalDuoc', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      --font-heading:     'InstitucionalDuoc', 'Aptos Display', 'Aptos', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    /* ── Reset & Base ──────────────────────────────────────────────────────── */
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      font-size: 100%;
+      -webkit-text-size-adjust: 100%;
+    }
+
+    body {
+      width: 100%;
+      min-height: 100vh;
+      overflow: hidden;
+      background-color: var(--duoc-white);
+      font-family: var(--font-family);
+      font-size: clamp(0.92rem, 1.02vw, 1.18rem);
+      color: var(--duoc-dark);
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    /* ── Regla 5: Tratamiento Anti-Truncamiento de Imágenes y Assets ───────── */
+    .img-container {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      position: relative;
+      min-width: 0;
+      min-height: 0;
+    }
+
+    .img-container img,
+    section.slide img {
+      max-width: 100%;
+      max-height: 100%;
+      width: auto;
+      height: auto;
+      object-fit: contain;
+      object-position: center center;
+      margin: auto;
+      display: block;
+    }
+
+    /* ── Regla 3 y 6: Contenedor Principal y Slides (<section class="slide">) ─ */
+    #deck-viewport {
+      position: relative;
+      width: 100vw;
+      min-height: 100vh;
+      height: 100vh;
+      overflow: hidden;
+      background-color: var(--duoc-white);
+    }
+
+    section.slide {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      min-height: 100vh;
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      background-color: var(--duoc-white);
+      padding: clamp(1.25rem, 2.5vh, 2.25rem) clamp(2.25rem, 4.2vw, 4.25rem) clamp(3.85rem, 6vh, 4.65rem);
+      overflow: hidden;
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      transform: translate3d(2.5rem, 0, 0) scale(0.99);
+      will-change: transform, opacity;
+      transition:
+        transform 0.38s cubic-bezier(0.22, 1, 0.36, 1),
+        opacity 0.32s ease-out,
+        visibility 0.38s;
+      z-index: 1;
+    }
+
+    section.slide.active {
+      opacity: 1;
+      visibility: visible;
+      pointer-events: auto;
+      transform: translate3d(0, 0, 0) scale(1);
+      /* Regla 3: Desbordamiento controlado exclusivamente en la diapositiva activa */
+      overflow-y: auto;
+      overflow-x: hidden;
+      z-index: 10;
+    }
+
+    section.slide.prev-slide {
+      transform: translate3d(-2.5rem, 0, 0) scale(0.99);
+    }
+
+    /* ── Logotipo Institucional Fijo en Esquina Vacía (Proporción Ejecutiva) ─ */
+    .fixed-duoc-logo-wrap {
+      position: absolute;
+      top: clamp(1rem, 2.2vh, 1.95rem);
+      right: clamp(2.25rem, 4.2vw, 4.25rem);
+      left: auto;
+      width: clamp(9.5rem, 13.5vw, 15.5rem);
+      height: clamp(3.2rem, 5.8vh, 5.25rem);
+      z-index: 50;
+      pointer-events: none;
+      justify-content: flex-end;
+    }
+
+    .fixed-duoc-logo-wrap.logo-left,
+    .slide-section:not(.inverted) .fixed-duoc-logo-wrap {
+      right: auto;
+      left: clamp(2.25rem, 4.2vw, 4.25rem);
+      justify-content: flex-start;
+    }
+
+    /* ── Tira Negra Vertical Institucional (with-strip) ────────────────────── */
+    .black-sidebar-strip-wrap {
+      position: absolute;
+      top: clamp(1rem, 2vh, 1.5rem);
+      left: clamp(0.75rem, 1.4vw, 1.65rem);
+      bottom: clamp(1rem, 2vh, 1.5rem);
+      width: clamp(2.1rem, 3vw, 3.5rem);
+      z-index: 30;
+      pointer-events: none;
+      filter: drop-shadow(0 0.25rem 0.625rem rgba(0, 0, 0, 0.14));
+    }
+
+    .black-sidebar-strip-wrap img.black-sidebar-strip {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+    }
+
+    section.slide.with-strip {
+      padding-left: clamp(4.25rem, 6.8vw, 8rem);
+    }
+
+    /* ── Encabezado Estándar DUOC UC (Jerarquía y Espaciado Diferenciado) ──── */
+    .slide-header {
+      width: 100%;
+      display: flex;
+      align-items: flex-start;
+      justify-content: flex-start;
+      padding-right: clamp(11.5rem, 16vw, 17.5rem);
+      margin-bottom: clamp(1.15rem, 2.4vh, 2rem);
+      flex-shrink: 0;
+    }
+
+    .header-left-group {
+      display: flex;
+      align-items: stretch;
+      gap: clamp(0.85rem, 1.35vw, 1.5rem);
+    }
+
+    .header-yellow-bar {
+      width: clamp(0.45rem, 0.55vw, 0.65rem);
+      min-height: clamp(2.75rem, 5vh, 4.35rem);
+      background-color: var(--duoc-yellow);
+      border-radius: 0.3125rem;
+      flex-shrink: 0;
+    }
+
+    .header-text-block {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: clamp(0.38rem, 0.72vh, 0.65rem);
+    }
+
+    .header-category {
+      font-size: clamp(0.74rem, 0.88vw, 1rem);
+      font-weight: 800;
+      letter-spacing: 0.14rem;
+      text-transform: uppercase;
+      color: var(--duoc-gray-text);
+    }
+
+    .slide-title {
+      font-family: var(--font-heading);
+      font-size: clamp(1.38rem, 2.15vw, 2.48rem);
+      font-weight: 900;
+      color: var(--duoc-dark);
+      line-height: 1.16;
+      letter-spacing: -0.02em;
+    }
+
+    /* ── Cuerpo del Slide (Flexbox / Grid Nativo con Altura Restringida) ───── */
+    .slide-body {
+      flex: 1;
+      width: 100%;
+      height: 100%;
+      min-height: 0;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: clamp(1rem, 2vh, 1.65rem);
+      overflow: hidden;
+    }
+
+    /* ── Slogan Oficial #VerdaderamenteConectad@s ──────────────────────────── */
+    .slogan-duoc-official {
+      font-family: var(--font-heading);
+      font-size: clamp(1.05rem, 1.4vw, 1.65rem);
+      color: var(--duoc-dark);
+      letter-spacing: 0.02em;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+    }
+
+    .slogan-duoc-official .slogan-yellow {
+      color: var(--duoc-yellow);
+      font-weight: 900;
+    }
+
+    .slogan-duoc-official .slogan-dark-reg {
+      color: var(--duoc-dark);
+      font-weight: 600;
+    }
+
+    .slogan-duoc-official.slogan-on-dark {
+      background-color: var(--duoc-dark);
+      padding: clamp(0.42rem, 0.85vh, 0.65rem) clamp(0.95rem, 1.5vw, 1.35rem);
+      border-radius: 999px;
+      border: 0.1rem solid rgba(255, 183, 27, 0.45);
+      box-shadow: var(--shadow-card);
+      font-size: clamp(0.95rem, 1.2vw, 1.35rem);
+    }
+
+    .slogan-duoc-official.slogan-on-dark .slogan-dark-reg {
+      color: var(--duoc-white);
+      font-weight: 500;
+    }
+
+    /* ==========================================================================
+       LAYOUT 1: PORTADA PRINCIPAL (.slide-cover)
+       ========================================================================== */
+    .slide-cover .cover-wrapper {
+      display: grid;
+      grid-template-columns: 45% 55%;
+      gap: clamp(1.5rem, 2.8vw, 2.75rem);
+      width: 100%;
+      flex: 1;
+      min-height: 0;
+      align-items: stretch;
+    }
+
+    .slide-cover .cover-left-photo {
+      width: 100%;
+      height: 100%;
+      min-height: 0;
+      border-radius: 1.75rem;
+      background-color: transparent;
+      padding: 0;
+      overflow: hidden;
+    }
+
+    .slide-cover .cover-left-photo img.cover-photo-img {
+      width: 100%;
+      height: 100%;
+      max-width: 100%;
+      max-height: 100%;
+      object-fit: cover;
+      object-position: center center;
+      border-radius: 1.75rem;
+    }
+
+    .slide-cover .cover-right-content {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      height: 100%;
+      min-height: 0;
+      padding: clamp(3rem, 6vh, 4.75rem) clamp(0.5rem, 1.5vw, 1.75rem) clamp(0.5rem, 1.5vh, 1.25rem) 0;
+      gap: 1.5rem;
+    }
+
+    .slide-cover .cover-card {
+      background: var(--duoc-white);
+      border-radius: 1.5rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      margin: auto 0;
+    }
+
+    .cover-yellow-square {
+      width: clamp(1.5rem, 2vw, 2rem);
+      height: clamp(1.5rem, 2vw, 2rem);
+      background-color: var(--duoc-yellow);
+      border-radius: 0.375rem;
+      margin-bottom: clamp(0.85rem, 1.8vh, 1.5rem);
+    }
+
+    .slide-cover .cover-title {
+      font-family: var(--font-heading);
+      font-size: clamp(1.85rem, 3.3vw, 3.85rem);
+      font-weight: 900;
+      color: var(--duoc-dark);
+      line-height: 1.12;
+      margin-bottom: clamp(0.85rem, 1.8vh, 1.35rem);
+      letter-spacing: -0.02em;
+    }
+
+    .slide-cover .cover-subtitle {
+      font-size: clamp(1.05rem, 1.4vw, 1.6rem);
+      font-weight: 500;
+      color: var(--duoc-gray-text);
+      line-height: 1.45;
+    }
+
+    .slide-cover .cover-footer {
+      border-top: 0.0625rem solid var(--duoc-border);
+      padding-top: clamp(0.85rem, 1.8vh, 1.35rem);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+      font-size: clamp(0.9rem, 1.05vw, 1.2rem);
+      color: var(--duoc-gray-text);
+      font-weight: 600;
+    }
+
+    /* ==========================================================================
+       LAYOUT 2: AGENDA / ÍNDICE (.slide-agenda)
+       ========================================================================== */
+    .slide-agenda .agenda-wrapper {
+      display: grid;
+      grid-template-columns: 43% 57%;
+      gap: clamp(1.5rem, 2.8vw, 2.75rem);
+      width: 100%;
+      flex: 1;
+      min-height: 0;
+      align-items: stretch;
+    }
+
+    .slide-agenda .agenda-left-mosaic {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      grid-template-rows: 1.15fr 1fr;
+      gap: clamp(0.65rem, 1.1vw, 1rem);
+      width: 100%;
+      height: 100%;
+      min-height: 0;
+    }
+
+    .slide-agenda .mosaic-item {
+      background-color: transparent;
+      border-radius: 1.35rem;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      min-height: 0;
+      overflow: hidden;
+    }
+
+    .slide-agenda .mosaic-item img {
+      width: 100%;
+      height: 100%;
+      max-width: 100%;
+      max-height: 100%;
+      object-fit: cover;
+      object-position: center center;
+      border-radius: 1.35rem;
+    }
+
+    .slide-agenda .mosaic-large {
+      grid-column: 1 / span 2;
+    }
+
+    .slide-agenda .agenda-right-content {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding-right: clamp(0.5rem, 1.5vw, 1.75rem);
+      padding-top: clamp(2rem, 4vh, 3.25rem);
+      gap: clamp(1rem, 2vh, 1.65rem);
+      min-height: 0;
+    }
+
+    .slide-agenda .agenda-title-wrap {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+    }
+
+    .slide-agenda .agenda-yellow-bar {
+      width: 0.5rem;
+      height: clamp(2.25rem, 3.8vh, 3.25rem);
+      background-color: var(--duoc-yellow);
+      border-radius: 0.25rem;
+    }
+
+    .slide-agenda .agenda-heading {
+      font-family: var(--font-heading);
+      font-size: clamp(1.75rem, 2.6vw, 3rem);
+      font-weight: 900;
+      color: var(--duoc-dark);
+    }
+
+    .slide-agenda .agenda-list {
+      display: flex;
+      flex-direction: column;
+      gap: clamp(0.55rem, 1.15vh, 0.95rem);
+    }
+
+    .slide-agenda .agenda-item {
+      display: flex;
+      align-items: center;
+      gap: clamp(0.85rem, 1.35vw, 1.45rem);
+      padding: clamp(0.7rem, 1.35vh, 1.15rem) clamp(1rem, 1.6vw, 1.5rem);
+      border-radius: 1rem;
+      background-color: var(--duoc-gray-card);
+    }
+
+    .slide-agenda .agenda-badge {
+      width: clamp(2rem, 2.5vw, 2.85rem);
+      height: clamp(2rem, 2.5vw, 2.85rem);
+      border-radius: 50%;
+      background-color: var(--duoc-yellow);
+      color: var(--duoc-dark);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 900;
+      font-size: clamp(0.95rem, 1.2vw, 1.35rem);
+      flex-shrink: 0;
+    }
+
+    .slide-agenda .agenda-text {
+      font-size: clamp(0.95rem, 1.18vw, 1.35rem);
+      font-weight: 800;
+      color: var(--duoc-dark);
+    }
+
+    /* ==========================================================================
+       LAYOUT 3 & 4: SEPARADORES DE SECCIÓN (.slide-section & .inverted)
+       ========================================================================== */
+    .slide-section .section-wrapper {
+      display: flex;
+      width: 100%;
+      flex: 1;
+      min-height: 0;
+      align-items: stretch;
+      gap: clamp(1.5rem, 2.8vw, 2.75rem);
+    }
+
+    .slide-section.inverted .section-wrapper {
+      flex-direction: row-reverse;
+    }
+
+    .slide-section .section-card-col {
+      flex: 0 0 45%;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      min-height: 0;
+    }
+
+    .slide-section .section-box {
+      background: var(--duoc-white);
+      padding: clamp(0.5rem, 1.5vh, 1rem) 0;
+    }
+
+    .slide-section .section-yellow-square {
+      width: 1.875rem;
+      height: 1.875rem;
+      background-color: var(--duoc-yellow);
+      border-radius: 0.375rem;
+      margin-bottom: 1.25rem;
+    }
+
+    .slide-section .section-num {
+      font-size: clamp(0.95rem, 1.15vw, 1.35rem);
+      font-weight: 800;
+      color: var(--duoc-gray-text);
+      letter-spacing: 0.125rem;
+      text-transform: uppercase;
+      margin-bottom: 0.75rem;
+    }
+
+    .slide-section .section-title {
+      font-family: var(--font-heading);
+      font-size: clamp(1.85rem, 3vw, 3.5rem);
+      font-weight: 900;
+      color: var(--duoc-dark);
+      line-height: 1.15;
+      margin-bottom: 1.25rem;
+    }
+
+    .slide-section .section-desc {
+      font-size: clamp(1.02rem, 1.25vw, 1.45rem);
+      color: var(--duoc-gray-text);
+      line-height: 1.58;
+    }
+
+    .slide-section .section-image-col {
+      flex: 1;
+      height: 100%;
+      min-height: 0;
+      background-color: transparent;
+      border-radius: 1.75rem;
+      padding: 0;
+      overflow: hidden;
+    }
+
+    .slide-section .section-image-col img.section-img {
+      width: 100%;
+      height: 100%;
+      max-width: 100%;
+      max-height: 100%;
+      object-fit: cover;
+      object-position: center center;
+      border-radius: 1.75rem;
+    }
+
+    /* ==========================================================================
+       TARJETAS DE CONTENIDO BASE (.content-card-duoc, .card-duoc-col)
+       Jerarquía Tipográfica Clara: Título → Subtítulo → Cuerpo (Sin espacios vacíos)
+       ========================================================================== */
+    .content-card-duoc {
+      background-color: var(--duoc-gray-card);
+      border-radius: 1.35rem;
+      padding: clamp(1.2rem, 2.2vh, 1.85rem) clamp(1.4rem, 2.3vw, 2.15rem);
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-start;
+      gap: clamp(0.75rem, 1.4vh, 1.15rem);
+    }
+
+    .content-card-duoc h3 {
+      font-family: var(--font-heading);
+      font-size: clamp(1.12rem, 1.4vw, 1.62rem);
+      font-weight: 900;
+      color: var(--duoc-dark);
+      display: flex;
+      align-items: center;
+      gap: 0.7rem;
+      line-height: 1.24;
+      padding-bottom: clamp(0.45rem, 0.8vh, 0.65rem);
+      border-bottom: 0.125rem solid rgba(26, 29, 32, 0.1);
+      flex-shrink: 0;
+    }
+
+    .content-card-duoc h3::before {
+      content: '';
+      display: inline-block;
+      width: 0.82rem;
+      height: 0.82rem;
+      background-color: var(--duoc-yellow);
+      border-radius: 0.22rem;
+      flex-shrink: 0;
+    }
+
+    .content-card-duoc ul {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-start;
+      flex: 1;
+      gap: clamp(0.65rem, 1.25vh, 1.05rem);
+    }
+
+    .content-card-duoc li {
+      font-size: clamp(0.9rem, 1.04vw, 1.2rem);
+      color: var(--duoc-dark);
+      line-height: 1.46;
+      position: relative;
+      padding-left: 1.55rem;
+      overflow-wrap: break-word;
+    }
+
+    .content-card-duoc li strong {
+      font-weight: 800;
+      color: var(--duoc-dark);
+    }
+
+    .content-card-duoc li::before {
+      content: '▸';
+      position: absolute;
+      left: 0;
+      color: var(--duoc-yellow);
+      font-size: clamp(1.1rem, 1.3vw, 1.45rem);
+      line-height: 1;
+    }
+
+    /* ==========================================================================
+       LAYOUT 5 & 13: SLIDE SPLIT (.slide-split)
+       ========================================================================== */
+    .slide-split .split-wrapper {
+      display: grid;
+      grid-template-columns: 38% 62%;
+      gap: clamp(1.25rem, 2vw, 2rem);
+      width: 100%;
+      height: 100%;
+      flex: 1;
+      min-height: 0;
+      align-items: stretch;
+    }
+
+    .slide-split .split-left-visual {
+      width: 100%;
+      height: 100%;
+      min-height: 0;
+      background-color: transparent;
+      border-radius: 1.65rem;
+      padding: 0;
+      overflow: hidden;
+    }
+
+    .slide-split .split-left-visual img.split-visual-img {
+      width: 100%;
+      height: 100%;
+      max-width: 100%;
+      max-height: 100%;
+      object-fit: cover;
+      object-position: center center;
+      border-radius: 1.65rem;
+    }
+
+    .slide-split .visual-media-card {
+      width: 100%;
+      height: 100%;
+      min-height: 0;
+      background-color: var(--duoc-gray-card);
+      border-radius: 1.25rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: clamp(0.75rem, 1.4vw, 1.35rem);
+      overflow: hidden;
+    }
+
+    .slide-split .visual-media-card.bg-white {
+      background-color: var(--duoc-white);
+      border: 0.125rem solid var(--duoc-dark);
+      box-shadow: var(--shadow-card);
+    }
+
+    .slide-split .split-right-content {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: clamp(0.85rem, 1.6vh, 1.35rem);
+      padding-right: clamp(0.5rem, 1.5vw, 1.5rem);
+      min-height: 0;
+    }
+
+    /* ==========================================================================
+       LAYOUT 6: 3 COLUMNAS CON TIRA NEGRA (.cards-3-container)
+       Bloques proporcionados al texto + Ícono/Tag superior + Cierre inferior
+       ========================================================================== */
+    .cards-3-container {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: clamp(1.1rem, 2vw, 1.85rem);
+      width: 100%;
+      flex: 0 1 auto;
+      margin: auto 0;
+      min-height: 0;
+      align-items: stretch;
+    }
+
+    .card-duoc-col {
+      background-color: var(--duoc-gray-card);
+      border-radius: 1.35rem;
+      padding: clamp(1.35rem, 2.4vh, 2rem) clamp(1.35rem, 1.9vw, 2rem);
+      display: flex;
+      flex-direction: column;
+      gap: 0;
+      min-height: 0;
+      border-top: 0.3rem solid var(--duoc-yellow);
+    }
+
+    .card-duoc-col .card-top-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: clamp(0.75rem, 1.3vh, 1.1rem);
+    }
+
+    .card-duoc-col .card-icon-badge {
+      width: clamp(2.5rem, 3.1vw, 3.35rem);
+      height: clamp(2.5rem, 3.1vw, 3.35rem);
+      border-radius: 0.85rem;
+      background-color: var(--duoc-dark);
+      color: var(--duoc-yellow);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .card-duoc-col .card-icon-badge svg {
+      width: 56%;
+      height: 56%;
+      fill: currentColor;
+    }
+
+    .card-duoc-col .card-num-pill {
+      font-size: clamp(0.72rem, 0.84vw, 0.92rem);
+      font-weight: 900;
+      color: var(--duoc-dark);
+      background-color: var(--duoc-yellow);
+      padding: 0.22rem 0.7rem;
+      border-radius: 999px;
+      letter-spacing: 0.06em;
+    }
+
+    .card-duoc-col .card-yellow-tag {
+      width: 2.75rem;
+      height: 0.55rem;
+      background-color: var(--duoc-yellow);
+      border-radius: 0.3125rem;
+      flex-shrink: 0;
+      margin-bottom: 0.75rem;
+    }
+
+    .card-duoc-col .card-title {
+      font-family: var(--font-heading);
+      font-size: clamp(1.12rem, 1.4vw, 1.62rem);
+      font-weight: 900;
+      color: var(--duoc-dark);
+      line-height: 1.24;
+      margin-bottom: clamp(0.35rem, 0.65vh, 0.55rem);
+    }
+
+    .card-duoc-col .card-desc {
+      font-size: clamp(0.88rem, 1vw, 1.15rem);
+      color: var(--duoc-gray-text);
+      line-height: 1.45;
+      font-weight: 600;
+      padding-bottom: clamp(0.75rem, 1.35vh, 1.1rem);
+      margin-bottom: clamp(0.85rem, 1.5vh, 1.25rem);
+      border-bottom: 0.09rem solid rgba(26, 29, 32, 0.12);
+    }
+
+    .card-duoc-col ul {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-start;
+      flex: 1;
+      gap: clamp(0.65rem, 1.25vh, 1.05rem);
+    }
+
+    .card-duoc-col li {
+      font-size: clamp(0.88rem, 0.98vw, 1.14rem);
+      color: var(--duoc-dark);
+      line-height: 1.46;
+      position: relative;
+      padding-left: 1.45rem;
+      overflow-wrap: break-word;
+    }
+
+    .card-duoc-col .card-footer-pill {
+      margin-top: clamp(1rem, 1.8vh, 1.45rem);
+      padding: 0.45rem 0.85rem;
+      border-radius: 0.65rem;
+      background-color: rgba(255, 255, 255, 0.72);
+      border-left: 0.25rem solid var(--duoc-dark);
+      font-size: clamp(0.78rem, 0.88vw, 0.98rem);
+      font-weight: 800;
+      color: var(--duoc-dark);
+    }
+
+    .card-duoc-col li strong {
+      font-weight: 800;
+      color: var(--duoc-dark);
+    }
+
+    .card-duoc-col li::before {
+      content: '•';
+      position: absolute;
+      left: 0.125rem;
+      color: var(--duoc-yellow);
+      font-size: clamp(1.15rem, 1.35vw, 1.55rem);
+      line-height: 1;
+    }
+
+    /* ==========================================================================
+       LAYOUT 7: 4 FEATURES CON ICONOS (.features-4-container)
+       ========================================================================== */
+    .features-4-container {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      grid-template-rows: auto auto;
+      gap: clamp(1rem, 1.85vw, 1.75rem);
+      width: 100%;
+      flex: 0 1 auto;
+      margin: auto 0;
+      align-content: center;
+      min-height: 0;
+    }
+
+    .feature-item-duoc {
+      background-color: var(--duoc-gray-card);
+      border-radius: 1.35rem;
+      padding: clamp(1.35rem, 2.5vh, 2.25rem) clamp(1.35rem, 2.1vw, 2.1rem);
+      display: flex;
+      gap: clamp(1rem, 1.6vw, 1.65rem);
+      align-items: center;
+      min-height: 0;
+    }
+
+    .feature-item-duoc .icon-circle-yellow {
+      width: clamp(3.25rem, 4.4vw, 4.85rem);
+      height: clamp(3.25rem, 4.4vw, 4.85rem);
+      border-radius: 50%;
+      background-color: var(--duoc-yellow);
+      color: var(--duoc-dark);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .feature-item-duoc .icon-circle-yellow svg {
+      width: 52%;
+      height: 52%;
+      fill: currentColor;
+    }
+
+    .feature-item-duoc .feature-info {
+      display: flex;
+      flex-direction: column;
+      gap: 0.45rem;
+      flex: 1;
+    }
+
+    .feature-item-duoc .feature-title {
+      font-family: var(--font-heading);
+      font-size: clamp(1.1rem, 1.38vw, 1.6rem);
+      font-weight: 900;
+      color: var(--duoc-dark);
+      line-height: 1.22;
+    }
+
+    .feature-item-duoc .feature-text {
+      font-size: clamp(0.88rem, 1.02vw, 1.18rem);
+      line-height: 1.48;
+      color: var(--duoc-dark);
+    }
+
+    /* ==========================================================================
+       LAYOUT 8: 2 COLUMNAS COMPARATIVAS (.cards-2-container)
+       ========================================================================== */
+    .cards-2-container {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: clamp(1.25rem, 2.4vw, 2.35rem);
+      width: 100%;
+      flex: 0 1 auto;
+      margin: auto 0;
+      min-height: 0;
+      align-items: stretch;
+    }
+
+    .compare-card-duoc {
+      background-color: var(--duoc-gray-card);
+      border-radius: 1.5rem;
+      padding: clamp(1.5rem, 2.8vh, 2.35rem) clamp(1.5rem, 2.3vw, 2.35rem);
+      display: flex;
+      flex-direction: column;
+      gap: 0;
+      min-height: 0;
+    }
+
+    .compare-card-duoc .compare-tag {
+      display: inline-block;
+      align-self: flex-start;
+      padding: 0.4rem 1.05rem;
+      border-radius: 0.45rem;
+      background-color: var(--duoc-yellow);
+      color: var(--duoc-dark);
+      font-size: clamp(0.75rem, 0.88vw, 1rem);
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      margin-bottom: clamp(0.75rem, 1.4vh, 1.15rem);
+    }
+
+    .compare-card-duoc .card-title {
+      font-family: var(--font-heading);
+      font-size: clamp(1.25rem, 1.7vw, 1.95rem);
+      font-weight: 900;
+      color: var(--duoc-dark);
+      line-height: 1.22;
+      padding-bottom: clamp(0.65rem, 1.2vh, 0.95rem);
+      margin-bottom: clamp(0.85rem, 1.6vh, 1.25rem);
+      border-bottom: 0.125rem solid rgba(26, 29, 32, 0.1);
+    }
+
+    .compare-card-duoc ul {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-start;
+      flex: 1;
+      gap: clamp(0.75rem, 1.4vh, 1.15rem);
+    }
+
+    .compare-card-duoc li {
+      font-size: clamp(0.92rem, 1.08vw, 1.25rem);
+      line-height: 1.5;
+      color: var(--duoc-dark);
+      position: relative;
+      padding-left: 1.85rem;
+    }
+
+    .compare-card-duoc li strong {
+      font-weight: 800;
+      color: var(--duoc-dark);
+    }
+
+    .compare-card-duoc li::before {
+      content: '✔';
+      position: absolute;
+      left: 0;
+      color: var(--duoc-dark);
+      font-weight: 900;
+      font-size: clamp(1rem, 1.18vw, 1.35rem);
+    }
+
+    /* ==========================================================================
+       LAYOUT 9: KPIS Y MÉTRICAS (.kpi-grid-duoc + .wide-2-duoc)
+       ========================================================================== */
+    .kpi-grid-duoc {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: clamp(0.85rem, 1.6vw, 1.5rem);
+      width: 100%;
+      flex-shrink: 0;
+    }
+
+    .kpi-box-duoc {
+      background-color: var(--duoc-gray-card);
+      border-radius: 1.25rem;
+      padding: clamp(1.1rem, 2.2vh, 1.75rem) clamp(0.75rem, 1.1vw, 1.15rem);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 0.45rem;
+    }
+
+    .kpi-box-duoc .kpi-num {
+      font-family: var(--font-heading);
+      font-size: clamp(1.85rem, 3.2vw, 3.65rem);
+      font-weight: 900;
+      color: var(--duoc-dark);
+      line-height: 1;
+    }
+
+    .kpi-box-duoc .kpi-lbl {
+      font-size: clamp(0.75rem, 0.88vw, 1rem);
+      font-weight: 800;
+      color: var(--duoc-gray-text);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+
+    .kpi-box-duoc .kpi-badge {
+      font-size: clamp(0.78rem, 0.92vw, 1.05rem);
+      font-weight: 900;
+      padding: 0.3rem 0.95rem;
+      border-radius: 2rem;
+      background-color: var(--duoc-yellow);
+      color: var(--duoc-dark);
+    }
+
+    .wide-2-duoc {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: clamp(1rem, 1.8vw, 1.75rem);
+      width: 100%;
+      flex: 1;
+      min-height: 0;
+    }
+
+    /* ==========================================================================
+       LAYOUT 10, 11 & 14: MOCKUPS UI Y CAPTURAS (.duoc-mockup-frame)
+       Ingeniería Anti-Recorte: flex: 1 + min-height: 0 + max-height: 100%
+       ========================================================================== */
+    .duoc-mockup-frame {
+      background: var(--duoc-white);
+      border-radius: 1.25rem;
+      border: 0.125rem solid var(--duoc-dark);
+      box-shadow: var(--shadow-elevated);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      width: 100%;
+      height: 100%;
+      flex: 1;
+      min-height: 0;
+      min-width: 0;
+    }
+
+    .duoc-mockup-frame .mockup-header {
+      min-height: 2.65rem;
+      background: var(--duoc-dark);
+      border-bottom: 0.1875rem solid var(--duoc-yellow);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0.4rem 1.25rem;
+      flex-shrink: 0;
+    }
+
+    .duoc-mockup-frame .mockup-dots {
+      display: flex;
+      gap: 0.45rem;
+    }
+
+    .duoc-mockup-frame .mockup-dot {
+      width: 0.65rem;
+      height: 0.65rem;
+      border-radius: 50%;
+      background: var(--duoc-yellow);
+      opacity: 0.85;
+    }
+
+    .duoc-mockup-frame .mockup-title {
+      font-size: clamp(0.75rem, 0.88vw, 0.95rem);
+      font-weight: 800;
+      color: var(--duoc-white);
+      letter-spacing: 0.03em;
+    }
+
+    .duoc-mockup-frame .mockup-badge {
+      font-size: clamp(0.68rem, 0.78vw, 0.84rem);
+      font-weight: 900;
+      padding: 0.22rem 0.75rem;
+      border-radius: 1rem;
+      background-color: var(--duoc-yellow);
+      color: var(--duoc-dark);
+      text-transform: uppercase;
+    }
+
+    .duoc-mockup-frame .mockup-screen {
+      flex: 1;
+      width: 100%;
+      height: 100%;
+      min-height: 0;
+      min-width: 0;
+      background: var(--duoc-gray-light);
+      padding: clamp(0.65rem, 1.35vh, 1.15rem);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    .duoc-mockup-frame .mockup-img {
+      max-width: 100%;
+      max-height: 100%;
+      width: auto;
+      height: auto;
+      object-fit: contain;
+      object-position: center center;
+    }
+
+    .slide-split-ui .split-ui-wrapper {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: clamp(1.15rem, 2vw, 2rem);
+      width: 100%;
+      height: 100%;
+      flex: 1;
+      min-height: 0;
+      align-items: stretch;
+    }
+
+    .slide-dual-screenshots .dual-screen-wrapper {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: clamp(1.15rem, 1.8vw, 1.85rem);
+      width: 100%;
+      height: 100%;
+      flex: 1;
+      min-height: 0;
+      align-items: stretch;
+    }
+
+    /* ==========================================================================
+       LAYOUT 12: PLAN ESTRATÉGICO DE 5 TARJETAS (.cards-5-strategic-container)
+       Bloques compactos sin espacios vacíos + Badge central institucional
+       ========================================================================== */
+    .cards-5-strategic-container {
+      display: grid;
+      grid-template-columns: 1fr 1.25fr 1fr;
+      grid-template-rows: auto auto;
+      gap: clamp(0.85rem, 1.45vw, 1.45rem);
+      width: 100%;
+      flex: 0 1 auto;
+      margin: auto 0;
+      align-content: center;
+      min-height: 0;
+    }
+
+    .strategic-corner-card {
+      background-color: var(--duoc-gray-card);
+      border-radius: 1.25rem;
+      padding: clamp(1rem, 1.85vh, 1.5rem) clamp(1.15rem, 1.6vw, 1.65rem);
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-start;
+      gap: 0;
+      min-height: 0;
+    }
+
+    .strategic-corner-card .card-title {
+      font-family: var(--font-heading);
+      font-size: clamp(1.02rem, 1.24vw, 1.4rem);
+      font-weight: 900;
+      color: var(--duoc-dark);
+      line-height: 1.24;
+      padding-bottom: clamp(0.45rem, 0.8vh, 0.65rem);
+      margin-bottom: clamp(0.55rem, 1vh, 0.8rem);
+      border-bottom: 0.125rem solid rgba(26, 29, 32, 0.1);
+      display: flex;
+      align-items: center;
+      gap: 0.55rem;
+    }
+
+    .strategic-corner-card .card-title::before {
+      content: '';
+      width: 0.65rem;
+      height: 0.65rem;
+      border-radius: 0.18rem;
+      background-color: var(--duoc-yellow);
+      flex-shrink: 0;
+    }
+
+    .strategic-corner-card ul {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: clamp(0.45rem, 0.85vh, 0.72rem);
+    }
+
+    .strategic-corner-card li {
+      font-size: clamp(0.84rem, 0.96vw, 1.1rem);
+      line-height: 1.42;
+      color: var(--duoc-dark);
+      position: relative;
+      padding-left: 1.25rem;
+    }
+
+    .strategic-corner-card li::before {
+      content: '•';
+      position: absolute;
+      left: 0.125rem;
+      color: var(--duoc-dark);
+      font-size: clamp(0.95rem, 1.1vw, 1.2rem);
+      line-height: 1;
+    }
+
+    .strategic-center-card {
+      grid-column: 2;
+      grid-row: 1 / span 2;
+      background-color: var(--duoc-gray-card);
+      border-radius: 1.35rem;
+      padding: clamp(1.25rem, 2.2vh, 1.85rem) clamp(1.35rem, 1.8vw, 1.95rem);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: clamp(0.85rem, 1.5vh, 1.25rem);
+      border: 0.15rem solid var(--duoc-yellow);
+      min-height: 0;
+    }
+
+    .strategic-center-card .center-kicker {
+      display: inline-block;
+      align-self: flex-start;
+      background-color: var(--duoc-dark);
+      color: var(--duoc-yellow);
+      font-size: clamp(0.68rem, 0.78vw, 0.86rem);
+      font-weight: 900;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      padding: 0.24rem 0.72rem;
+      border-radius: 0.35rem;
+      margin-bottom: 0.55rem;
+    }
+
+    .strategic-center-card .center-card-title {
+      font-family: var(--font-heading);
+      font-size: clamp(1.12rem, 1.4vw, 1.6rem);
+      font-weight: 900;
+      color: var(--duoc-dark);
+      margin-bottom: clamp(0.7rem, 1.25vh, 1rem);
+      line-height: 1.22;
+      border-bottom: 0.25rem solid var(--duoc-yellow);
+      padding-bottom: 0.55rem;
+    }
+
+    .strategic-center-card ul {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: clamp(0.65rem, 1.2vh, 1rem);
+    }
+
+    .strategic-center-card li {
+      font-size: clamp(0.88rem, 1vw, 1.15rem);
+      line-height: 1.45;
+      color: var(--duoc-dark);
+      position: relative;
+      padding-left: 1.45rem;
+    }
+
+    .strategic-center-card li strong {
+      color: var(--duoc-dark);
+      font-weight: 800;
+    }
+
+    .strategic-center-card li::before {
+      content: '▸';
+      position: absolute;
+      left: 0;
+      color: var(--duoc-yellow);
+      font-size: clamp(1.05rem, 1.25vw, 1.4rem);
+      line-height: 1;
+    }
+
+    .strategic-center-card .center-footer-box {
+      background-color: var(--duoc-dark);
+      color: var(--duoc-white);
+      border-radius: 0.85rem;
+      padding: clamp(0.65rem, 1.2vh, 0.95rem) clamp(0.9rem, 1.3vw, 1.2rem);
+      border-left: 0.3rem solid var(--duoc-yellow);
+      font-size: clamp(0.8rem, 0.92vw, 1.04rem);
+      line-height: 1.38;
+      font-weight: 600;
+    }
+
+    .strategic-center-card .center-footer-box strong {
+      color: var(--duoc-yellow);
+    }
+
+    .strategic-bottom-note {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      font-size: clamp(0.9rem, 1.05vw, 1.18rem);
+      font-weight: 800;
+      color: var(--duoc-dark);
+      text-align: center;
+      flex-shrink: 0;
+    }
+
+    .strategic-bottom-note .note-label {
+      color: var(--duoc-yellow);
+      background-color: var(--duoc-dark);
+      padding: 0.22rem 0.85rem;
+      border-radius: 0.375rem;
+      text-transform: uppercase;
+      font-size: clamp(0.72rem, 0.85vw, 0.92rem);
+      letter-spacing: 0.06em;
+    }
+
+    /* ==========================================================================
+       REGLA 4: SISTEMA MERMAID.JS INSTITUCIONAL (NEGRO #1A1D20 + AMARILLO #FFB71B)
+       ========================================================================== */
+    .mermaid-card-duoc {
+      width: 100%;
+      max-width: 100%;
+      height: 100%;
+      flex: 1;
+      min-height: 0;
+      background-color: var(--duoc-white);
+      border-radius: 1.35rem;
+      border: 0.125rem solid var(--duoc-dark);
+      box-shadow: var(--shadow-elevated);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .mermaid-header-bar {
+      background-color: var(--duoc-dark);
+      border-bottom: 0.1875rem solid var(--duoc-yellow);
+      padding: 0.55rem 1.35rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      flex-shrink: 0;
+    }
+
+    .mermaid-header-title {
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+      color: var(--duoc-white);
+      font-weight: 800;
+      font-size: clamp(0.78rem, 0.92vw, 1.02rem);
+      letter-spacing: 0.03em;
+    }
+
+    .mermaid-header-dot {
+      width: 0.65rem;
+      height: 0.65rem;
+      border-radius: 0.18rem;
+      background-color: var(--duoc-yellow);
+      display: inline-block;
+    }
+
+    .mermaid-legend {
+      display: flex;
+      align-items: center;
+      gap: 1.15rem;
+      font-size: clamp(0.7rem, 0.82vw, 0.9rem);
+      font-weight: 700;
+      color: var(--duoc-gray-card);
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+
+    .legend-swatch {
+      width: 0.75rem;
+      height: 0.75rem;
+      border-radius: 0.2rem;
+      display: inline-block;
+    }
+
+    .legend-swatch.sw-black {
+      background-color: var(--duoc-dark);
+      border: 0.1rem solid var(--duoc-yellow);
+    }
+
+    .legend-swatch.sw-yellow {
+      background-color: var(--duoc-yellow);
+      border: 0.1rem solid var(--duoc-white);
+    }
+
+    .legend-swatch.sw-gray {
+      background-color: var(--duoc-gray-card);
+      border: 0.1rem solid var(--duoc-dark);
+    }
+
+    .mermaid-container {
+      width: 100%;
+      max-width: 100%;
+      height: 100%;
+      flex: 1;
+      min-height: 0;
+      background:
+        radial-gradient(circle at 1px 1px, rgba(26, 29, 32, 0.08) 1px, transparent 0);
+      background-size: 1.25rem 1.25rem;
+      background-color: var(--duoc-white);
+      padding: clamp(0.75rem, 1.5vh, 1.35rem) clamp(1rem, 2vw, 1.75rem);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    .mermaid {
+      width: 100%;
+      max-width: 100%;
+      height: 100%;
+      max-height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .mermaid svg {
+      max-width: 100% !important;
+      max-height: 100% !important;
+      width: auto !important;
+      height: auto !important;
+      display: block;
+      margin: auto;
+    }
+
+    /* Pulido Visual de Nodos, Subgraphs y Conectores Mermaid (Negro + Amarillo DUOC) */
+    .mermaid .node rect,
+    .mermaid .node polygon,
+    .mermaid .node circle,
+    .mermaid .node path {
+      rx: 0.6rem;
+      ry: 0.6rem;
+      filter: drop-shadow(0 0.25rem 0.5rem rgba(26, 29, 32, 0.12));
+    }
+
+    .mermaid .cluster rect {
+      rx: 0.85rem !important;
+      ry: 0.85rem !important;
+      fill: var(--duoc-gray-light) !important;
+      stroke: var(--duoc-dark) !important;
+      stroke-width: 0.125rem !important;
+      stroke-dasharray: 0.35rem 0.25rem;
+    }
+
+    .mermaid .cluster-label span,
+    .mermaid .cluster-label text {
+      font-family: var(--font-heading) !important;
+      font-weight: 900 !important;
+      fill: var(--duoc-dark) !important;
+      color: var(--duoc-dark) !important;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .mermaid .edgePath .path,
+    .mermaid .flowchart-link {
+      stroke: var(--duoc-dark) !important;
+      stroke-width: 0.14rem !important;
+    }
+
+    .mermaid .marker,
+    .mermaid marker path {
+      fill: var(--duoc-dark) !important;
+      stroke: var(--duoc-dark) !important;
+    }
+
+    .mermaid .edgeLabel {
+      background-color: var(--duoc-yellow) !important;
+      color: var(--duoc-dark) !important;
+      font-weight: 800 !important;
+      padding: 0.15rem 0.5rem !important;
+      border-radius: 0.35rem !important;
+      border: 0.08rem solid var(--duoc-dark) !important;
+    }
+
+    /* Pulido de Diagramas de Secuencia Mermaid (Negro #1A1D20 + Amarillo #FFB71B) */
+    .mermaid .actor {
+      rx: 0.55rem !important;
+      ry: 0.55rem !important;
+      fill: var(--duoc-dark) !important;
+      stroke: var(--duoc-yellow) !important;
+      stroke-width: 0.15rem !important;
+      filter: drop-shadow(0 0.25rem 0.5rem rgba(26, 29, 32, 0.15));
+    }
+
+    .mermaid text.actor > tspan {
+      fill: var(--duoc-white) !important;
+      font-weight: 800 !important;
+    }
+
+    .mermaid .messageLine0,
+    .mermaid .messageLine1 {
+      stroke: var(--duoc-dark) !important;
+      stroke-width: 0.125rem !important;
+    }
+
+    .mermaid .messageText {
+      fill: var(--duoc-dark) !important;
+      font-weight: 700 !important;
+    }
+
+    .mermaid .sequenceNumber {
+      fill: var(--duoc-dark) !important;
+      font-weight: 900 !important;
+    }
+
+    .mermaid .activation0,
+    .mermaid .activation1,
+    .mermaid .activation2 {
+      fill: var(--duoc-yellow) !important;
+      stroke: var(--duoc-dark) !important;
+    }
+
+    .mermaid .note {
+      fill: var(--duoc-yellow) !important;
+      stroke: var(--duoc-dark) !important;
+      stroke-width: 0.1rem !important;
+      rx: 0.45rem !important;
+      ry: 0.45rem !important;
+    }
+
+    .mermaid .noteText > tspan {
+      fill: var(--duoc-dark) !important;
+      font-weight: 800 !important;
+    }
+
+    /* ==========================================================================
+       BADGES TECNOLÓGICOS
+       ========================================================================== */
+    .tech-badge-card {
+      background: var(--duoc-dark);
+      border-radius: 0.95rem;
+      padding: 0.75rem 1.15rem;
+      border: 0.125rem solid var(--duoc-yellow);
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      box-shadow: var(--shadow-card);
+      margin-top: auto;
+    }
+
+    .tech-badge-card .tech-logo-wrap {
+      width: 5rem;
+      height: 3rem;
+      background: var(--duoc-white);
+      border-radius: 0.55rem;
+      padding: 0.25rem;
+      flex-shrink: 0;
+    }
+
+    .tech-badge-card .tech-name {
+      font-family: var(--font-heading);
+      font-size: clamp(0.9rem, 1.05vw, 1.18rem);
+      font-weight: 900;
+      color: var(--duoc-yellow);
+    }
+
+    .tech-badge-card .tech-role {
+      font-size: clamp(0.78rem, 0.88vw, 0.98rem);
+      color: var(--duoc-white);
+      font-weight: 600;
+    }
+
+    /* ==========================================================================
+       LAYOUT 16: CIERRE INSTITUCIONAL CORPORATIVO (.slide-closing)
+       ========================================================================== */
+    section.slide.slide-closing {
+      background-color: var(--duoc-gray-card);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      padding: clamp(2.5rem, 5vh, 4.5rem) clamp(2rem, 4vw, 4rem) clamp(4.25rem, 6.5vh, 5.5rem);
+    }
+
+    .slide-closing .closing-center-content {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      min-height: 0;
+    }
+
+    .slide-closing .closing-logo-wrap {
+      width: clamp(15rem, 24vw, 26rem);
+      height: clamp(6rem, 12vh, 10.5rem);
+    }
+
+    .slide-closing .closing-bottom-content {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: clamp(0.85rem, 1.8vh, 1.5rem);
+      width: 100%;
+    }
+
+    .slide-closing .closing-text-slogan {
+      font-size: clamp(1.4rem, 2.2vw, 2.5rem);
+      font-weight: 800;
+    }
+
+    .slide-closing .closing-slogan-wrap {
+      width: clamp(20rem, 46vw, 52rem);
+      height: clamp(3.5rem, 7.5vh, 6.5rem);
+    }
+
+    /* ==========================================================================
+       CONTROLES INTERACTIVOS Y BARRA DE PROGRESO (VANILLA JS UI)
+       ========================================================================== */
+    #progress-bar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      height: 0.35rem;
+      background-color: var(--duoc-yellow);
+      width: 0%;
+      transition: width 0.3s ease;
+      z-index: 1000;
+    }
+
+    #toolbar {
+      position: fixed;
+      bottom: 0.85rem;
+      left: 50%;
+      transform: translate3d(-50%, 0, 0);
+      background: rgba(26, 29, 32, 0.94);
+      border: 0.08rem solid rgba(255, 183, 27, 0.4);
+      backdrop-filter: blur(0.75rem);
+      padding: 0.35rem 1.15rem;
+      border-radius: 3rem;
+      display: flex;
+      align-items: center;
+      gap: 0.85rem;
+      color: var(--duoc-white);
+      box-shadow: 0 0.5rem 1.5rem rgba(0, 0, 0, 0.25);
+      z-index: 999;
+      opacity: 0.32;
+      transition: opacity 0.25s ease;
+    }
+
+    #toolbar:hover,
+    #toolbar:focus-within {
+      opacity: 1;
+    }
+
+    .nav-btn {
+      background: none;
+      border: none;
+      color: var(--duoc-white);
+      font-size: clamp(0.9rem, 1vw, 1.1rem);
+      cursor: pointer;
+      padding: 0.3rem 0.6rem;
+      border-radius: 0.4rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.2s ease, transform 0.15s ease;
+    }
+
+    .nav-btn:hover {
+      background: var(--duoc-yellow);
+      color: var(--duoc-dark);
+      transform: translate3d(0, -0.0625rem, 0);
+    }
+
+    #slide-counter {
+      font-size: clamp(0.78rem, 0.88vw, 0.92rem);
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      color: var(--duoc-yellow);
+      min-width: 4rem;
+      text-align: center;
+    }
+
+    /* ── Modal Vista General (Overview Grid) ───────────────────────────────── */
+    #overview-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(26, 29, 32, 0.96);
+      backdrop-filter: blur(1rem);
+      z-index: 2000;
+      display: none;
+      flex-direction: column;
+      padding: clamp(1.5rem, 3vh, 2.5rem) clamp(2rem, 4vw, 3.75rem);
+      overflow-y: auto;
+    }
+
+    #overview-overlay.active {
+      display: flex;
+    }
+
+    .overview-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      color: var(--duoc-white);
+      margin-bottom: 1.75rem;
+    }
+
+    .overview-title {
+      font-family: var(--font-heading);
+      font-size: clamp(1.35rem, 1.8vw, 1.95rem);
+      font-weight: 800;
+    }
+
+    .overview-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr));
+      gap: 1.25rem;
+    }
+
+    .overview-thumb {
+      background: var(--duoc-white);
+      border-radius: 0.75rem;
+      padding: 1.15rem;
+      aspect-ratio: 16 / 9;
+      cursor: pointer;
+      border: 0.1875rem solid transparent;
+      transition: transform 0.2s ease, border-color 0.2s ease;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      color: var(--duoc-dark);
+    }
+
+    .overview-thumb:hover,
+    .overview-thumb.current {
+      border-color: var(--duoc-yellow);
+      transform: translate3d(0, -0.25rem, 0);
+    }
+
+    .thumb-num {
+      font-size: clamp(0.75rem, 0.85vw, 0.9rem);
+      font-weight: 900;
+      color: var(--duoc-dark);
+      background: var(--duoc-yellow);
+      align-self: flex-start;
+      padding: 0.15rem 0.55rem;
+      border-radius: 0.35rem;
+    }
+
+    .thumb-title {
+      font-size: clamp(0.9rem, 1vw, 1.05rem);
+      font-weight: 800;
+      color: var(--duoc-dark);
+      line-height: 1.3;
+    }
+
+    /* ── Responsividad para Pantallas Pequeñas / Tablets ───────────────────── */
+    @media (max-width: 64rem) {
+      section.slide {
+        height: auto;
+        min-height: 100vh;
+      }
+
+      .slide-body {
+        overflow: visible;
+      }
+
+      .slide-cover .cover-wrapper,
+      .slide-agenda .agenda-wrapper,
+      .slide-split .split-wrapper,
+      .slide-split-ui .split-ui-wrapper,
+      .slide-dual-screenshots .dual-screen-wrapper,
+      .cards-3-container,
+      .cards-2-container,
+      .wide-2-duoc,
+      .cards-5-strategic-container {
+        grid-template-columns: 1fr;
+      }
+
+      .kpi-grid-duoc,
+      .features-4-container {
+        grid-template-columns: repeat(2, 1fr);
+      }
+
+      .slide-section .section-wrapper,
+      .slide-section.inverted .section-wrapper {
+        flex-direction: column;
+      }
+
+      .strategic-center-card {
+        grid-column: 1;
+        grid-row: auto;
+      }
+    }
+
+    /* ── Impresión / Exportación PDF 16:9 Horizontal ───────────────────────── */
+    @media print {
+      @page {
+        size: 16in 9in landscape;
+        margin: 0;
+      }
+
+      html, body, #deck-viewport {
+        width: 100% !important;
+        height: auto !important;
+        overflow: visible !important;
+        background: var(--duoc-white) !important;
+      }
+
+      section.slide {
+        position: relative !important;
+        opacity: 1 !important;
+        visibility: visible !important;
+        pointer-events: auto !important;
+        transform: none !important;
+        width: 16in !important;
+        min-height: 9in !important;
+        height: 9in !important;
+        page-break-after: always !important;
+        break-after: page !important;
+        overflow: hidden !important;
+      }
+
+      #toolbar, #progress-bar, #overview-overlay {
+        display: none !important;
+      }
+    }
+
+    /* ── Evidencias nítidas (GIF/capturas): sin upscale forzado ni soft-blur ─ */
+    .evidence-frame {
+      flex: 1 1 auto;
+      min-height: 0;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      background: #0f1114;
+      border-radius: 0.75rem;
+      overflow: hidden;
+      border: 1px solid rgba(26, 29, 32, 0.12);
+    }
+    .evidence-frame .mockup-header {
+      flex-shrink: 0;
+    }
+    .evidence-frame .img-container.evidence-media {
+      flex: 1 1 auto;
+      min-height: 0;
+      width: 100%;
+      background: #0f1114;
+      align-items: center;
+      justify-content: center;
+    }
+    .evidence-frame .img-container.evidence-media img.evidence-img,
+    img.evidence-img {
+      width: auto !important;
+      height: auto !important;
+      max-width: 100% !important;
+      max-height: 100% !important;
+      object-fit: contain !important;
+      image-rendering: auto;
+      image-rendering: high-quality;
+      -ms-interpolation-mode: bicubic;
+      transform: translateZ(0);
+      backface-visibility: hidden;
+      filter: none !important;
+    }
+    .slide-full-media .slide-body {
+      flex: 1 1 auto;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      gap: clamp(0.5rem, 1vh, 0.85rem);
+    }
+    .evidence-caption {
+      flex-shrink: 0;
+      text-align: center;
+      color: var(--duoc-gray-text);
+      font-size: clamp(0.8rem, 1.05vw, 0.95rem);
+      line-height: 1.35;
+    }
+    .poc-fill-note {
+      margin-top: clamp(0.65rem, 1.2vh, 1rem);
+      padding: clamp(0.65rem, 1.2vh, 0.9rem) clamp(0.85rem, 1.4vw, 1.1rem);
+      border-left: 0.25rem solid var(--duoc-yellow);
+      background: var(--duoc-gray-light);
+      color: var(--duoc-dark);
+      font-size: clamp(0.82rem, 1.05vw, 0.98rem);
+      line-height: 1.4;
+    }
+    .timeline-row {
+      display: grid;
+      grid-template-columns: clamp(4.5rem, 7vw, 5.75rem) 1fr;
+      gap: clamp(0.55rem, 1vw, 0.85rem);
+      padding: clamp(0.45rem, 0.9vh, 0.65rem) 0;
+      border-bottom: 1px solid var(--duoc-border);
+      font-size: clamp(0.82rem, 1.05vw, 0.98rem);
+      line-height: 1.35;
+    }
+    .timeline-row:last-child { border-bottom: none; }
+    .timeline-hora { font-weight: 700; color: var(--duoc-dark); }
+    /* Logo Duoc UC wordmark+escudo (más ancho que Online) */
+    .fixed-duoc-logo-wrap {
+      width: clamp(10.5rem, 15vw, 17rem);
+      height: clamp(2.6rem, 4.8vh, 4.25rem);
+    }
+    .slide-header {
+      padding-right: clamp(12.5rem, 17.5vw, 19rem);
+    }
+    /* Capturas técnicas en split: contain (no cover) para no recortar ni suavizar de más */
+    .slide-split .split-left-visual {
+      background-color: #0f1114;
+      padding: 0;
+    }
+    .slide-split .split-left-visual img.evidence-img.split-visual-img {
+      width: 100% !important;
+      height: 100% !important;
+      max-width: 100% !important;
+      max-height: 100% !important;
+      object-fit: contain !important;
+      object-position: center center;
+      border-radius: inherit;
+    }
+
+  </style>
+</head>
+<body>
+
+  <div id="progress-bar"></div>
+
+  <main id="deck-viewport">
+
+    <section class="slide slide-cover active" id="slide-1">
+      <div class="img-container fixed-duoc-logo-wrap">
+        <img src="assets/brand/duoc-logo.png" alt="DUOC UC" class="fixed-duoc-logo">
+      </div>
+      <div class="cover-wrapper">
+        <div class="img-container cover-left-photo">
+          <img src="assets/brand/cover-photo.png" alt="Foto Portada DUOC" class="cover-photo-img">
+        </div>
+        <div class="cover-right-content">
+          <div class="cover-card">
+            <div class="cover-yellow-square"></div>
+            <h1 class="cover-title">Plan de observabilidad<br>Andys Motors</h1>
+            <p class="cover-subtitle">Defensa ejecutiva · Caso «Sábado de agendas fantasma» · Presentación 10–15 min</p>
+          </div>
+          <div class="cover-footer">
+            <span>Matías Fernández Z. · Monitoreo y Observabilidad · Sección 001V</span>
+            <div class="slogan-duoc-official slogan-on-dark">
+              <span class="slogan-yellow">#</span>
+              <span class="slogan-dark-reg">Verdaderamente</span>
+              <span class="slogan-yellow">Conectad@s</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="slide slide-agenda" id="slide-2">
+      <div class="img-container fixed-duoc-logo-wrap">
+        <img src="assets/brand/duoc-logo.png" alt="DUOC UC" class="fixed-duoc-logo">
+      </div>
+      <div class="agenda-wrapper">
+        <div class="agenda-left-mosaic">
+          <div class="img-container mosaic-item mosaic-large">
+            <img src="assets/brand/agenda-mosaic-1.png" alt="Mosaico 1">
+          </div>
+          <div class="img-container mosaic-item">
+            <img src="assets/brand/agenda-mosaic-2.png" alt="Mosaico 2">
+          </div>
+          <div class="img-container mosaic-item">
+            <img src="assets/brand/agenda-mosaic-3.png" alt="Mosaico 3">
+          </div>
+        </div>
+        <div class="agenda-right-content">
+          <div class="agenda-top">
+            <div class="agenda-title-wrap">
+              <div class="agenda-yellow-bar"></div>
+              <h2 class="agenda-heading">Agenda</h2>
+            </div>
+          </div>
+          <div class="agenda-list">
+            <div class="agenda-item"><div class="agenda-badge">1</div><div class="agenda-text">Qué pasó el sábado y cuánto costó</div></div>
+            <div class="agenda-item"><div class="agenda-badge">2</div><div class="agenda-text">Compromisos de servicio que se rompieron</div></div>
+            <div class="agenda-item"><div class="agenda-badge">3</div><div class="agenda-text">Qué proponemos monitorear y por qué</div></div>
+            <div class="agenda-item"><div class="agenda-badge">4</div><div class="agenda-text">Cómo se ve en dashboards (sin consola en vivo)</div></div>
+            <div class="agenda-item"><div class="agenda-badge">5</div><div class="agenda-text">Cómo llega el aviso al equipo (log → correo)</div></div>
+            <div class="agenda-item"><div class="agenda-badge">6</div><div class="agenda-text">Costo de observar vs. pérdida del incidente</div></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="slide slide-section" id="slide-3">
+      <div class="img-container fixed-duoc-logo-wrap logo-left">
+        <img src="assets/brand/duoc-logo.png" alt="DUOC UC" class="fixed-duoc-logo">
+      </div>
+      <div class="section-wrapper">
+        <div class="section-card-col">
+          <div class="section-box">
+            <div class="section-yellow-square"></div>
+            <div class="section-num">Sección 01</div>
+            <h2 class="section-title">El problema</h2>
+            <p class="section-desc">Los servidores se veían sanos, pero el negocio fallaba. Nadie recibió una alerta: lo descubrió una sucursal por reclamos de clientes. Hoy mostramos cómo evitar que eso vuelva a pasar.</p>
+          </div>
+        </div>
+        <div class="img-container section-image-col">
+          <img src="assets/brand/section-bg-1.png" alt="Arte de Sección 01" class="section-img">
+        </div>
+      </div>
+    </section>
+
+    <section class="slide with-strip" id="slide-4">
+      <div class="img-container black-sidebar-strip-wrap">
+        <img src="assets/brand/duoc-black-strip.svg" alt="Duoc Strip" class="black-sidebar-strip">
+      </div>
+      <div class="img-container fixed-duoc-logo-wrap">
+        <img src="assets/brand/duoc-logo.png" alt="DUOC UC" class="fixed-duoc-logo">
+      </div>
+      <header class="slide-header">
+        <div class="header-left-group">
+          <div class="header-yellow-bar"></div>
+          <div class="header-text-block">
+            <span class="header-category">Incidente del 14 de noviembre · Feria de Usados</span>
+            <h2 class="slide-title">Los paneles técnicos estaban en verde. El negocio no.</h2>
+          </div>
+        </div>
+      </header>
+      <div class="slide-body">
+        <div class="kpi-grid-duoc">
+          <div class="kpi-box-duoc">
+            <div class="kpi-num">CLP 154,8 M</div>
+            <div class="kpi-lbl">Pérdida directa estimada</div>
+            <div class="kpi-badge">≈ USD 163.000</div>
+          </div>
+          <div class="kpi-box-duoc">
+            <div class="kpi-num">3 h 08</div>
+            <div class="kpi-lbl">Tiempo hasta detectar (MTTD)</div>
+            <div class="kpi-badge">0 alertas</div>
+          </div>
+          <div class="kpi-box-duoc">
+            <div class="kpi-num">4 h 38</div>
+            <div class="kpi-lbl">Tiempo hasta recuperar (MTTR)</div>
+            <div class="kpi-badge">10:12–14:50</div>
+          </div>
+          <div class="kpi-box-duoc">
+            <div class="kpi-num">≤ 46%</div>
+            <div class="kpi-lbl">Uso de CPU de los servidores</div>
+            <div class="kpi-badge">Parecía “sano”</div>
+          </div>
+        </div>
+        <div class="poc-fill-note">
+          <strong>En simple:</strong> <em>MTTD</em> es el tiempo desde que empieza la falla hasta que alguien se da cuenta.
+          <em>MTTR</em> es el tiempo hasta que el servicio vuelve a operar. Ese sábado no hubo alerta automática:
+          detectó la sucursal Maipú. Había señales de negocio (agendas, CRM, pagos), pero nadie las miraba; solo se vigilaba la infraestructura.
+        </div>
+      </div>
+    </section>
+
+    <section class="slide with-strip" id="slide-5">
+      <div class="img-container black-sidebar-strip-wrap">
+        <img src="assets/brand/duoc-black-strip.svg" alt="Duoc Strip" class="black-sidebar-strip">
+      </div>
+      <div class="img-container fixed-duoc-logo-wrap">
+        <img src="assets/brand/duoc-logo.png" alt="DUOC UC" class="fixed-duoc-logo">
+      </div>
+      <header class="slide-header">
+        <div class="header-left-group">
+          <div class="header-yellow-bar"></div>
+          <div class="header-text-block">
+            <span class="header-category">Secuencia del incidente y compromisos con el negocio</span>
+            <h2 class="slide-title">Qué falló y qué dejamos de cumplir</h2>
+          </div>
+        </div>
+      </header>
+      <div class="slide-body">
+        <div class="cards-2-container">
+          <div class="compare-card-duoc">
+            <span class="compare-tag">Cómo se encadenó</span>
+            <h3 class="card-title">Cuatro fallas en la misma jornada</h3>
+            <div class="timeline-row"><div class="timeline-hora">10:12</div><div><strong>Agenda “silenciosa”</strong> — confirma al cliente, pero no guarda la visita</div></div>
+            <div class="timeline-row"><div class="timeline-hora">11:05</div><div><strong>Base de datos lenta</strong> — todas las plataformas se demoran más</div></div>
+            <div class="timeline-row"><div class="timeline-hora">11:40</div><div><strong>Pagos lentos</strong> — el proveedor externo pasa de ~0,25 s a 3–8 s</div></div>
+            <div class="timeline-row"><div class="timeline-hora">12:10</div><div><strong>CRM huérfano</strong> — oportunidades sin cliente asociado</div></div>
+            <div class="timeline-row"><div class="timeline-hora">12:30</div><div><strong>Rechazos de pago</strong> — ~45 % rechazados (lo normal es ~4 %)</div></div>
+            <div class="timeline-row"><div class="timeline-hora">13:20</div><div><strong>Detección humana</strong> — Maipú reporta clientes sin agenda</div></div>
+          </div>
+          <div class="compare-card-duoc">
+            <span class="compare-tag">¿Qué es SLA y SLO?</span>
+            <h3 class="card-title">Compromisos que se rompieron</h3>
+            <ul>
+              <li><strong>SLO</strong>: meta interna de calidad (lo que nos exigimos operar bien).</li>
+              <li><strong>SLA</strong>: compromiso frente al negocio / cliente (el piso contractual).</li>
+              <li><strong>Disponibilidad</strong>: meta ≥ 99,5 % → quedó en 98,6 % (Pagos 85,9 %).</li>
+              <li><strong>Tiempo de respuesta de Pagos</strong>: meta ≤ 2 s → llegó a 7,4 s.</li>
+              <li><strong>Agendas confirmadas de verdad</strong>: meta ≥ 99 % → <strong>0 %</strong> por horas.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="slide with-strip" id="slide-6">
+      <div class="img-container black-sidebar-strip-wrap">
+        <img src="assets/brand/duoc-black-strip.svg" alt="Duoc Strip" class="black-sidebar-strip">
+      </div>
+      <div class="img-container fixed-duoc-logo-wrap">
+        <img src="assets/brand/duoc-logo.png" alt="DUOC UC" class="fixed-duoc-logo">
+      </div>
+      <header class="slide-header">
+        <div class="header-left-group">
+          <div class="header-yellow-bar"></div>
+          <div class="header-text-block">
+            <span class="header-category">Qué le pedimos a la observabilidad</span>
+            <h2 class="slide-title">Ver infraestructura, negocio y plata en la misma historia</h2>
+          </div>
+        </div>
+      </header>
+      <div class="slide-body">
+        <div class="features-4-container">
+          <div class="feature-item-duoc">
+            <div class="icon-circle-yellow"><svg viewBox="0 0 24 24" width="24" height="24"><path d="M3.5 18.49l6-6.01 4 4L22 6.92l-1.41-1.41-7.09 7.97-4-4L2 16.99z"/></svg></div>
+            <div class="feature-info">
+              <h3 class="feature-title">Salud de servidores</h3>
+              <p class="feature-text">CPU, memoria y tiempos de respuesta por plataforma, para saber si la máquina aguanta — sin confundirlo con “el negocio anda bien”.</p>
+            </div>
+          </div>
+          <div class="feature-item-duoc">
+            <div class="icon-circle-yellow"><svg viewBox="0 0 24 24" width="24" height="24"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-5 14H7v-2h7v2zm3-4H7v-2h10v2zm0-4H7V7h10v2z"/></svg></div>
+            <div class="feature-info">
+              <h3 class="feature-title">Resultado de negocio</h3>
+              <p class="feature-text">¿Se confirmó la agenda? ¿El CRM vinculó al cliente? ¿El pago se aprobó? Eso es lo que debió verse el sábado.</p>
+            </div>
+          </div>
+          <div class="feature-item-duoc">
+            <div class="icon-circle-yellow"><svg viewBox="0 0 24 24" width="24" height="24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/></svg></div>
+            <div class="feature-info">
+              <h3 class="feature-title">Aviso a tiempo</h3>
+              <p class="feature-text">Centralizar logs, disparar alarmas y enviar correo al equipo (SNS = servicio de notificaciones de AWS) en minutos, no en horas.</p>
+            </div>
+          </div>
+          <div class="feature-item-duoc">
+            <div class="icon-circle-yellow"><svg viewBox="0 0 24 24" width="24" height="24"><path d="M11.8 10.9c-2.27-.59-3-1.2-3-2.15 0-1.09 1.01-1.85 2.7-1.85 1.78 0 2.44.85 2.5 2.1h2.21c-.07-1.72-1.12-3.3-3.21-3.81V3h-3v2.16c-1.94.42-3.5 1.68-3.5 3.61 0 2.31 1.91 3.46 4.7 4.13 2.5.6 3 1.48 3 2.41 0 .69-.49 1.79-2.7 1.79-2.06 0-2.87-.92-2.98-2.1h-2.2c.12 2.19 1.76 3.42 3.68 3.83V21h3v-2.15c1.95-.37 3.5-1.5 3.5-3.55 0-2.84-2.43-3.81-4.7-4.4z"/></svg></div>
+            <div class="feature-info">
+              <h3 class="feature-title">Costo justificado</h3>
+              <p class="feature-text">Etiquetar recursos (FinOps) y comparar el costo mensual de observar con la pérdida de un solo incidente.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="slide slide-section inverted" id="slide-7">
+      <div class="img-container fixed-duoc-logo-wrap">
+        <img src="assets/brand/duoc-logo.png" alt="DUOC UC" class="fixed-duoc-logo">
+      </div>
+      <div class="section-wrapper">
+        <div class="section-card-col">
+          <div class="section-box">
+            <div class="section-yellow-square"></div>
+            <div class="section-num">Sección 02</div>
+            <h2 class="section-title">La solución</h2>
+            <p class="section-desc">Prometheus y Grafana para medir y visualizar. CloudWatch para guardar el “hecho” en el log, levantar alarmas y avisar por correo. La defensa se hace con evidencias grabadas: el laboratorio puede caerse en vivo.</p>
+          </div>
+        </div>
+        <div class="img-container section-image-col">
+          <img src="assets/brand/section-bg-2.png" alt="Arte de Sección 02" class="section-img">
+        </div>
+      </div>
+    </section>
+
+    <section class="slide slide-full-media with-strip" id="slide-8">
+      <div class="img-container black-sidebar-strip-wrap">
+        <img src="assets/brand/duoc-black-strip.svg" alt="Duoc Strip" class="black-sidebar-strip">
+      </div>
+      <div class="img-container fixed-duoc-logo-wrap">
+        <img src="assets/brand/duoc-logo.png" alt="DUOC UC" class="fixed-duoc-logo">
+      </div>
+      <header class="slide-header">
+        <div class="header-left-group">
+          <div class="header-yellow-bar"></div>
+          <div class="header-text-block">
+            <span class="header-category">Cómo está armado el monitoreo</span>
+            <h2 class="slide-title">Dos servidores + CloudWatch: de la métrica al correo</h2>
+          </div>
+        </div>
+      </header>
+      <div class="slide-body">
+        <div class="mermaid-card-duoc">
+          <div class="mermaid-header-bar">
+            <div class="mermaid-header-title">
+              <span class="mermaid-header-dot"></span>
+              <span>App (plataformas) · Monitoreo (Prometheus/Grafana) · AWS (logs, alarmas, correo)</span>
+            </div>
+            <div class="mermaid-legend">
+              <span class="legend-item"><span class="legend-swatch sw-black"></span>Núcleo</span>
+              <span class="legend-item"><span class="legend-swatch sw-yellow"></span>Alerta / aviso</span>
+              <span class="legend-item"><span class="legend-swatch sw-gray"></span>Soporte</span>
+            </div>
+          </div>
+          <div class="mermaid-container">
+            <div class="mermaid">
+flowchart LR
+  classDef duocBlack fill:#1A1D20,stroke:#FFB71B,stroke-width:2.5px,color:#FFFFFF,font-weight:bold;
+  classDef duocYellow fill:#FFB71B,stroke:#1A1D20,stroke-width:2.5px,color:#1A1D20,font-weight:bold;
+  classDef duocGray fill:#E6E7E8,stroke:#1A1D20,stroke-width:2px,color:#1A1D20,font-weight:bold;
+
+  subgraph APP["EC2 APP"]
+    PLAT["6 plataformas + HAProxy"]:::duocGray
+    AGENT["CloudWatch Agent"]:::duocYellow
+    NODE["node_exporter"]:::duocGray
+  end
+
+  subgraph MON["EC2 MONITOREO"]
+    PROM["Prometheus scrape 15s"]:::duocBlack
+    GRAF["Grafana 3 dashboards"]:::duocYellow
+  end
+
+  subgraph CW["AWS CLOUDWATCH"]
+    LOGS["Log group 14 días"]:::duocGray
+    FILT["5 filtros métricos"]:::duocBlack
+    ALARM["4 alarmas"]:::duocYellow
+    SNS["Correo al equipo<br/>SNS"]:::duocYellow
+  end
+
+  PLAT --> AGENT
+  PLAT --> NODE
+  NODE --> PROM
+  PLAT --> PROM
+  PROM --> GRAF
+  AGENT --> LOGS
+  LOGS --> FILT
+  FILT --> ALARM
+  ALARM ==> SNS
+            </div>
+          </div>
+        </div>
+        <p class="evidence-caption"><strong>SNS</strong> = Simple Notification Service: AWS envía el aviso (correo) cuando una alarma pasa a estado de falla o se recupera.</p>
+      </div>
+    </section>
+
+    <section class="slide slide-full-media with-strip" id="slide-9">
+      <div class="img-container black-sidebar-strip-wrap">
+        <img src="assets/brand/duoc-black-strip.svg" alt="Duoc Strip" class="black-sidebar-strip">
+      </div>
+      <div class="img-container fixed-duoc-logo-wrap">
+        <img src="assets/brand/duoc-logo.png" alt="DUOC UC" class="fixed-duoc-logo">
+      </div>
+      <header class="slide-header">
+        <div class="header-left-group">
+          <div class="header-yellow-bar"></div>
+          <div class="header-text-block">
+            <span class="header-category">Dashboard de negocio (grabación)</span>
+            <h2 class="slide-title">Se ve la falla comercial, no solo el servidor</h2>
+          </div>
+        </div>
+      </header>
+      <div class="slide-body">
+        <div class="duoc-mockup-frame evidence-frame">
+          <div class="mockup-header">
+            <div class="mockup-dots"><div class="mockup-dot"></div><div class="mockup-dot"></div><div class="mockup-dot"></div></div>
+            <span class="mockup-title">Agendamiento y CRM · antes / durante / después</span>
+            <span class="mockup-badge">Negocio</span>
+          </div>
+          <div class="img-container evidence-media mockup-screen">
+            <img src="../evidencias/gifs/gif_negocio_agendamiento_y_crm.gif" alt="Dashboard de negocio durante el incidente" class="evidence-img mockup-img" width="1400" height="700" loading="eager" decoding="sync">
+          </div>
+        </div>
+        <p class="evidence-caption">Efectividad de agenda pasa de 100 % a 0 %; el CRM deja de vincular oportunidades; al corregir el despliegue, todo se recupera.</p>
+      </div>
+    </section>
+
+    <section class="slide slide-full-media with-strip" id="slide-10">
+      <div class="img-container black-sidebar-strip-wrap">
+        <img src="assets/brand/duoc-black-strip.svg" alt="Duoc Strip" class="black-sidebar-strip">
+      </div>
+      <div class="img-container fixed-duoc-logo-wrap">
+        <img src="assets/brand/duoc-logo.png" alt="DUOC UC" class="fixed-duoc-logo">
+      </div>
+      <header class="slide-header">
+        <div class="header-left-group">
+          <div class="header-yellow-bar"></div>
+          <div class="header-text-block">
+            <span class="header-category">Dashboard de infraestructura (grabación)</span>
+            <h2 class="slide-title">El servidor puede verse bien y el servicio ir lento</h2>
+          </div>
+        </div>
+      </header>
+      <div class="slide-body">
+        <div class="duoc-mockup-frame evidence-frame">
+          <div class="mockup-header">
+            <div class="mockup-dots"><div class="mockup-dot"></div><div class="mockup-dot"></div><div class="mockup-dot"></div></div>
+            <span class="mockup-title">Latencia y tráfico · recuperación</span>
+            <span class="mockup-badge">Infraestructura</span>
+          </div>
+          <div class="img-container evidence-media mockup-screen">
+            <img src="../evidencias/gifs/gif_infraestructura_latencia_y_recuperacion.gif" alt="Dashboard de infraestructura durante el incidente" class="evidence-img mockup-img" width="1400" height="700" loading="eager" decoding="sync">
+          </div>
+        </div>
+        <p class="evidence-caption">CPU y memoria bajas (como en el incidente real), pero sube la latencia. Eso explica por qué “solo mirar CPU” no alcanza.</p>
+      </div>
+    </section>
+
+    <section class="slide slide-full-media with-strip" id="slide-11">
+      <div class="img-container black-sidebar-strip-wrap">
+        <img src="assets/brand/duoc-black-strip.svg" alt="Duoc Strip" class="black-sidebar-strip">
+      </div>
+      <div class="img-container fixed-duoc-logo-wrap">
+        <img src="assets/brand/duoc-logo.png" alt="DUOC UC" class="fixed-duoc-logo">
+      </div>
+      <header class="slide-header">
+        <div class="header-left-group">
+          <div class="header-yellow-bar"></div>
+          <div class="header-text-block">
+            <span class="header-category">Dashboard de costos y pérdidas (grabación)</span>
+            <h2 class="slide-title">La misma falla, expresada en pesos chilenos</h2>
+          </div>
+        </div>
+      </header>
+      <div class="slide-body">
+        <div class="duoc-mockup-frame evidence-frame">
+          <div class="mockup-header">
+            <div class="mockup-dots"><div class="mockup-dot"></div><div class="mockup-dot"></div><div class="mockup-dot"></div></div>
+            <span class="mockup-title">Pérdida estimada por agenda, CRM y pagos</span>
+            <span class="mockup-badge">Costos</span>
+          </div>
+          <div class="img-container evidence-media mockup-screen">
+            <img src="../evidencias/gifs/gif_costos_perdida_acumulada.gif" alt="Dashboard de costos durante el incidente" class="evidence-img mockup-img" width="1400" height="700" loading="eager" decoding="sync">
+          </div>
+        </div>
+        <p class="evidence-caption">Cada minuto sin detección tiene precio. La cifra del post-mortem (CLP 154,8 M) es la referencia gerencial; la simulación muestra el mismo patrón de pérdida acumulada.</p>
+      </div>
+    </section>
+
+    <section class="slide with-strip" id="slide-12">
+      <div class="img-container black-sidebar-strip-wrap">
+        <img src="assets/brand/duoc-black-strip.svg" alt="Duoc Strip" class="black-sidebar-strip">
+      </div>
+      <div class="img-container fixed-duoc-logo-wrap">
+        <img src="assets/brand/duoc-logo.png" alt="DUOC UC" class="fixed-duoc-logo">
+      </div>
+      <header class="slide-header">
+        <div class="header-left-group">
+          <div class="header-yellow-bar"></div>
+          <div class="header-text-block">
+            <span class="header-category">De la bitácora al correo del equipo</span>
+            <h2 class="slide-title">Cómo avisamos en minutos (no en tres horas)</h2>
+          </div>
+        </div>
+      </header>
+      <div class="slide-body">
+        <div class="cards-2-container">
+          <div class="compare-card-duoc">
+            <span class="compare-tag">Qué medimos en el laboratorio</span>
+            <h3 class="card-title">Tiempo hasta enterarnos</h3>
+            <ul>
+              <li><strong>Agenda silenciosa</strong>: aviso en <strong>1 min 55 s</strong> desde que aparece la falla.</li>
+              <li><strong>Pagos lentos</strong>: aviso en <strong>1 min 10 s</strong>.</li>
+              <li><strong>Antes (post-mortem)</strong>: 3 h 08 min hasta que una sucursal llamó.</li>
+              <li>Eso baja el <em>MTTD</em> (tiempo hasta detectar) en ~99 %.</li>
+              <li>El correo llega por <strong>SNS</strong>: notificación automática al buzón del equipo.</li>
+            </ul>
+          </div>
+          <div class="compare-card-duoc">
+            <span class="compare-tag">Por qué esos umbrales</span>
+            <h3 class="card-title">Reglas alineadas al compromiso de servicio</h3>
+            <ul>
+              <li><strong>Agenda</strong>: en operación normal no debe descartarse nada; 1 evento ya justifica alarma.</li>
+              <li><strong>Pagos lentos</strong>: toleramos ruido aislado, no una tendencia sobre la meta de ≤ 2 s.</li>
+              <li><strong>Aprendizaje</strong>: un umbral absoluto de rechazos se dispara con mucho tráfico.</li>
+              <li><strong>Mejora</strong>: alertar por <em>tasa</em> de rechazo (por ejemplo ≥ 10 %), no solo por cantidad.</li>
+            </ul>
+          </div>
+        </div>
+        <div class="poc-fill-note"><strong>Cadena:</strong> el aplicativo escribe el log → CloudWatch lo concentra → un filtro cuenta el evento de negocio → la alarma cambia de estado → SNS envía el correo.</div>
+      </div>
+    </section>
+
+    <section class="slide slide-full-media with-strip" id="slide-13">
+      <div class="img-container black-sidebar-strip-wrap">
+        <img src="assets/brand/duoc-black-strip.svg" alt="Duoc Strip" class="black-sidebar-strip">
+      </div>
+      <div class="img-container fixed-duoc-logo-wrap">
+        <img src="assets/brand/duoc-logo.png" alt="DUOC UC" class="fixed-duoc-logo">
+      </div>
+      <header class="slide-header">
+        <div class="header-left-group">
+          <div class="header-yellow-bar"></div>
+          <div class="header-text-block">
+            <span class="header-category">Vista unificada en CloudWatch (grabación)</span>
+            <h2 class="slide-title">Las cuatro alarmas pasan a falla… y luego a OK</h2>
+          </div>
+        </div>
+      </header>
+      <div class="slide-body">
+        <div class="duoc-mockup-frame evidence-frame">
+          <div class="mockup-header">
+            <div class="mockup-dots"><div class="mockup-dot"></div><div class="mockup-dot"></div><div class="mockup-dot"></div></div>
+            <span class="mockup-title">Eventos de falla y estado de alarmas</span>
+            <span class="mockup-badge">CloudWatch</span>
+          </div>
+          <div class="img-container evidence-media mockup-screen">
+            <img src="../evidencias/gifs/gif_cloudwatch_trazabilidad_alarmas.gif" alt="Dashboard CloudWatch durante el incidente" class="evidence-img mockup-img" width="1400" height="630" loading="eager" decoding="sync">
+          </div>
+        </div>
+        <p class="evidence-caption">De cero eventos a picos; las cuatro alarmas entran en estado de alarma y, al estabilizarse el servicio, vuelven a OK. Misma cadena que dispara el correo.</p>
+      </div>
+    </section>
+
+    <section class="slide with-strip" id="slide-14">
+      <div class="img-container black-sidebar-strip-wrap">
+        <img src="assets/brand/duoc-black-strip.svg" alt="Duoc Strip" class="black-sidebar-strip">
+      </div>
+      <div class="img-container fixed-duoc-logo-wrap">
+        <img src="assets/brand/duoc-logo.png" alt="DUOC UC" class="fixed-duoc-logo">
+      </div>
+      <header class="slide-header">
+        <div class="header-left-group">
+          <div class="header-yellow-bar"></div>
+          <div class="header-text-block">
+            <span class="header-category">Costo de observar · dos escenarios de diseño</span>
+            <h2 class="slide-title">¿Cuánto cuesta vigilar vs. perder un sábado de feria?</h2>
+          </div>
+        </div>
+      </header>
+      <div class="slide-body">
+        <div class="cards-2-container">
+          <div class="compare-card-duoc">
+            <span class="compare-tag">Escenario A — diseño “todo lo posible”</span>
+            <h3 class="card-title">Caro y difícil de sostener</h3>
+            <ul>
+              <li><strong>~600 series</strong> de métricas, envío cada 10 s</li>
+              <li>Logs en <strong>DEBUG</strong> sin fecha de vencimiento</li>
+              <li><strong>8 dashboards</strong> y muchas alarmas</li>
+              <li><strong>USD 2.435 / mes</strong> (≈ CLP 2,3 M) — Pricing Calculator</li>
+              <li>Útil como contraste: muestra el riesgo de sobre-instrumentar</li>
+            </ul>
+          </div>
+          <div class="compare-card-duoc">
+            <span class="compare-tag">Escenario B — el que adoptamos</span>
+            <h3 class="card-title">Suficiente, medible y pagable</h3>
+            <ul>
+              <li><strong>~50 series</strong>, muestreo cada 60 s, logs INFO</li>
+              <li><strong>Retención 14 días</strong> (no “nunca expira”)</li>
+              <li><strong>3 dashboards</strong> + alarmas de negocio</li>
+              <li><strong>USD 166 / mes</strong> (CLP 157.681) — ~93 % menos que A</li>
+              <li>Costo anual ≈ <strong>1,22 %</strong> de un solo incidente de CLP 154,8 M</li>
+            </ul>
+          </div>
+        </div>
+        <div class="poc-fill-note">
+          <strong>FinOps</strong> = gobernar el gasto cloud con sentido de negocio. Etiquetamos recursos (proyecto, centro de costo, entorno, rol)
+          para saber <em>quién</em> gasta y <em>para qué</em>. Evitar <strong>una sola agenda perdida al mes</strong> (CLP 279.720) ya cubre el costo mensual del escenario B.
+        </div>
+      </div>
+    </section>
+
+    <section class="slide slide-split" id="slide-15">
+      <div class="img-container fixed-duoc-logo-wrap">
+        <img src="assets/brand/duoc-logo.png" alt="DUOC UC" class="fixed-duoc-logo">
+      </div>
+      <header class="slide-header">
+        <div class="header-left-group">
+          <div class="header-yellow-bar"></div>
+          <div class="header-text-block">
+            <span class="header-category">Cierre para audiencia mixta</span>
+            <h2 class="slide-title">De tres horas de ceguera a unos dos minutos de aviso</h2>
+          </div>
+        </div>
+      </header>
+      <div class="slide-body">
+        <div class="split-wrapper">
+          <div class="img-container split-left-visual">
+            <img src="../evidencias/capturas/25_despues_cloudwatch_4_alarmas_ok.jpg" alt="Alarmas recuperadas en CloudWatch" class="split-visual-img evidence-img" width="1648" height="742" loading="eager" decoding="sync">
+          </div>
+          <div class="split-right-content">
+            <div class="content-card-duoc">
+              <h3>Qué pedimos aprobar</h3>
+              <ul>
+                <li>Monitorear <strong>negocio + infraestructura + costo</strong> juntos</li>
+                <li>Que el aviso llegue al <strong>correo del equipo</strong>, no a la sucursal</li>
+                <li>Quedarnos con el <strong>escenario B</strong>: útil y ~93 % más barato que el A</li>
+                <li>Aceptar que observar cuesta ~1 % de un incidente Nivel 1 al año</li>
+              </ul>
+            </div>
+            <div class="content-card-duoc">
+              <h3>Qué queda documentado</h3>
+              <ul>
+                <li>Informe, infraestructura como código y dashboards en el repositorio</li>
+                <li>Bitácora de la simulación y grabaciones de los tres paneles + CloudWatch</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="slide slide-closing" id="slide-16">
+      <div class="closing-center-content">
+        <div class="img-container closing-logo-wrap">
+          <img src="assets/brand/duoc-logo.png" alt="DUOC UC" class="closing-logo">
+        </div>
+      </div>
+      <div class="closing-bottom-content">
+        <div class="slogan-duoc-official closing-text-slogan">
+          <span class="slogan-yellow">#</span>
+          <span class="slogan-dark-reg">Verdaderamente</span>
+          <span class="slogan-yellow">Conectad@s</span>
+        </div>
+        <div class="img-container closing-slogan-wrap">
+          <img src="assets/brand/closing-slogan.png" alt="7 Años Acreditada CNA hasta 2031" class="closing-slogan-img">
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <nav id="toolbar" aria-label="Controles de presentación">
+    <button class="nav-btn" id="btn-prev" title="Diapositiva Anterior (←)">←</button>
+    <span id="slide-counter">1 / 16</span>
+    <button class="nav-btn" id="btn-next" title="Siguiente Diapositiva (→)">→</button>
+    <button class="nav-btn" id="btn-overview" title="Vista General de Diapositivas (O)">⊞</button>
+    <button class="nav-btn" id="btn-fullscreen" title="Pantalla Completa (F)">⛶</button>
+    <button class="nav-btn" id="btn-print" title="Exportar a PDF (Ctrl/Cmd+P)">🖨</button>
+  </nav>
+
+  <!-- Modal de Vista General -->
+  <aside id="overview-overlay" aria-label="Vista general de diapositivas">
+    <div class="overview-header">
+      <h3 class="overview-title">Vista General de Diapositivas DUOC UC (Motor V2)</h3>
+      <button class="nav-btn" id="btn-close-overview" title="Cerrar vista general (Esc)">✕</button>
+    </div>
+    <div class="overview-grid"></div>
+  </aside>
+
+  <!-- Regla 6: Motor Interactivo en Vanilla JS con soporte Mermaid.js Negro/Amarillo y GPU Transitions -->
+  <script>
+    /**
+     * Inicialización de Mermaid.js con Identidad Institucional Negro Grafito (#1A1D20) + Amarillo DUOC (#FFB71B)
+     */
+    if (typeof mermaid !== 'undefined') {
+      mermaid.initialize({
+        startOnLoad: false,
+        theme: 'base',
+        securityLevel: 'loose',
+        flowchart: {
+          useMaxWidth: true,
+          htmlLabels: true,
+          curve: 'basis',
+          nodeSpacing: 42,
+          rankSpacing: 64,
+          padding: 16
+        },
+        sequence: {
+          useMaxWidth: true,
+          mirrorActors: false,
+          actorMargin: 60,
+          boxMargin: 12,
+          messageMargin: 38
+        },
+        themeVariables: {
+          background: '#FFFFFF',
+          primaryColor: '#1A1D20',
+          primaryTextColor: '#FFFFFF',
+          primaryBorderColor: '#FFB71B',
+          secondaryColor: '#FFB71B',
+          secondaryTextColor: '#1A1D20',
+          secondaryBorderColor: '#1A1D20',
+          tertiaryColor: '#E6E7E8',
+          tertiaryTextColor: '#1A1D20',
+          tertiaryBorderColor: '#1A1D20',
+          lineColor: '#1A1D20',
+          textColor: '#1A1D20',
+          mainBkg: '#1A1D20',
+          nodeBorder: '#FFB71B',
+          clusterBkg: '#F6F7F9',
+          clusterBorder: '#1A1D20',
+          titleColor: '#1A1D20',
+          edgeLabelBackground: '#FFB71B',
+          actorBkg: '#1A1D20',
+          actorBorder: '#FFB71B',
+          actorTextColor: '#FFFFFF',
+          actorLineColor: '#1A1D20',
+          signalColor: '#1A1D20',
+          signalTextColor: '#1A1D20',
+          labelBoxBkgColor: '#FFB71B',
+          labelBoxBorderColor: '#1A1D20',
+          labelTextColor: '#1A1D20',
+          loopTextColor: '#1A1D20',
+          noteBkgColor: '#FFB71B',
+          noteTextColor: '#1A1D20',
+          noteBorderColor: '#1A1D20',
+          activationBkgColor: '#FFB71B',
+          activationBorderColor: '#1A1D20',
+          sequenceNumberColor: '#1A1D20',
+          fontFamily: "'InstitucionalDuoc', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif"
+        }
+      });
+    }
+
+    class DuocPresenterV2 {
+      constructor() {
+        this.slides = Array.from(document.querySelectorAll('section.slide'));
+        this.progressBar = document.getElementById('progress-bar');
+        this.counter = document.getElementById('slide-counter');
+        this.overviewOverlay = document.getElementById('overview-overlay');
+        this.overviewGrid = document.querySelector('.overview-grid');
+        this.currentIndex = 0;
+        this.isOverview = false;
+
+        this.init();
+      }
+
+      init() {
+        if (this.slides.length === 0) return;
+
+        // Guardar código fuente original de cada bloque Mermaid para renderizado exacto
+        document.querySelectorAll('.mermaid').forEach((el, idx) => {
+          if (!el.dataset.mermaidCode) {
+            el.dataset.mermaidCode = el.textContent.trim();
+          }
+          if (!el.id) {
+            el.id = `duoc-mermaid-${idx + 1}`;
+          }
+        });
+
+        const hash = window.location.hash.replace('#', '');
+        const initialIndex = parseInt(hash, 10) - 1;
+        if (!isNaN(initialIndex) && initialIndex >= 0 && initialIndex < this.slides.length) {
+          this.currentIndex = initialIndex;
+        }
+
+        this.setupOverview();
+        this.setupEvents();
+        this.goToSlide(this.currentIndex);
+      }
+
+      goToSlide(index) {
+        if (index < 0 || index >= this.slides.length) return;
+
+        this.slides.forEach((slide, i) => {
+          slide.classList.toggle('active', i === index);
+          slide.classList.toggle('prev-slide', i < index);
+          if (i === index) {
+            slide.scrollTop = 0;
+          }
+        });
+
+        this.currentIndex = index;
+        window.history.replaceState(null, '', `#${index + 1}`);
+
+        if (this.progressBar) {
+          const pct = ((index + 1) / this.slides.length) * 100;
+          this.progressBar.style.width = `${pct}%`;
+        }
+
+        if (this.counter) {
+          this.counter.textContent = `${index + 1} / ${this.slides.length}`;
+        }
+
+        if (this.isOverview) {
+          this.toggleOverview(false);
+        }
+
+        this.renderMermaidInSlide(this.slides[this.currentIndex]);
+      }
+
+      async renderMermaidInSlide(slide) {
+        if (!slide || typeof mermaid === 'undefined') return;
+        const nodes = Array.from(slide.querySelectorAll('.mermaid'));
+        for (const node of nodes) {
+          if (node.dataset.rendered === 'true') continue;
+          const code = node.dataset.mermaidCode;
+          if (!code) continue;
+          try {
+            const renderId = `${node.id}-svg-${Date.now()}`;
+            const { svg } = await mermaid.render(renderId, code);
+            node.innerHTML = svg;
+            const svgEl = node.querySelector('svg');
+            if (svgEl) {
+              svgEl.style.maxWidth = '100%';
+              svgEl.style.maxHeight = '100%';
+              svgEl.style.width = 'auto';
+              svgEl.style.height = 'auto';
+              svgEl.setAttribute('preserveAspectRatio', 'xMidYMid meet');
+            }
+            node.dataset.rendered = 'true';
+          } catch (err) {
+            console.error('Mermaid render error:', err);
+          }
+        }
+      }
+
+      nextSlide() {
+        if (this.currentIndex < this.slides.length - 1) {
+          this.goToSlide(this.currentIndex + 1);
+        }
+      }
+
+      prevSlide() {
+        if (this.currentIndex > 0) {
+          this.goToSlide(this.currentIndex - 1);
+        }
+      }
+
+      toggleFullscreen() {
+        if (!document.fullscreenElement) {
+          document.documentElement.requestFullscreen().catch(() => {});
+        } else if (document.exitFullscreen) {
+          document.exitFullscreen();
+        }
+      }
+
+      toggleOverview(forceState = null) {
+        this.isOverview = forceState !== null ? forceState : !this.isOverview;
+        if (this.overviewOverlay) {
+          this.overviewOverlay.classList.toggle('active', this.isOverview);
+          if (this.isOverview) {
+            const thumbs = this.overviewGrid.querySelectorAll('.overview-thumb');
+            thumbs.forEach((t, i) => t.classList.toggle('current', i === this.currentIndex));
+          }
+        }
+      }
+
+      setupOverview() {
+        if (!this.overviewGrid) return;
+        this.overviewGrid.innerHTML = '';
+
+        this.slides.forEach((slide, idx) => {
+          const thumb = document.createElement('div');
+          thumb.className = 'overview-thumb';
+
+          const titleElem = slide.querySelector('.slide-title, .cover-title, .section-title, .agenda-heading');
+          const title = titleElem ? titleElem.textContent.trim() : `Diapositiva ${idx + 1}`;
+
+          thumb.innerHTML = `
+            <div class="thumb-num">Slide ${idx + 1}</div>
+            <div class="thumb-title">${title}</div>
+          `;
+
+          thumb.addEventListener('click', (e) => {
+            e.stopPropagation();
+            this.goToSlide(idx);
+          });
+
+          this.overviewGrid.appendChild(thumb);
+        });
+      }
+
+      setupEvents() {
+        window.addEventListener('keydown', (e) => {
+          if (this.isOverview && e.key === 'Escape') {
+            this.toggleOverview(false);
+            return;
+          }
+
+          switch (e.key) {
+            case 'ArrowRight':
+            case 'PageDown':
+            case ' ':
+              e.preventDefault();
+              this.nextSlide();
+              break;
+            case 'ArrowLeft':
+            case 'PageUp':
+            case 'Backspace':
+              e.preventDefault();
+              this.prevSlide();
+              break;
+            case 'Home':
+              e.preventDefault();
+              this.goToSlide(0);
+              break;
+            case 'End':
+              e.preventDefault();
+              this.goToSlide(this.slides.length - 1);
+              break;
+            case 'f':
+            case 'F':
+              e.preventDefault();
+              this.toggleFullscreen();
+              break;
+            case 'o':
+            case 'O':
+            case 'Escape':
+              e.preventDefault();
+              this.toggleOverview();
+              break;
+          }
+        });
+
+        document.getElementById('deck-viewport').addEventListener('click', (e) => {
+          if (e.target.closest('#toolbar, #overview-overlay, a, button, input, textarea, select')) return;
+          const width = window.innerWidth;
+          if (e.clientX > width * 0.85) {
+            this.nextSlide();
+          } else if (e.clientX < width * 0.15) {
+            this.prevSlide();
+          }
+        });
+
+        let touchStartX = 0;
+        window.addEventListener('touchstart', (e) => {
+          touchStartX = e.changedTouches[0].screenX;
+        }, { passive: true });
+
+        window.addEventListener('touchend', (e) => {
+          const touchEndX = e.changedTouches[0].screenX;
+          if (touchStartX - touchEndX > 60) {
+            this.nextSlide();
+          } else if (touchEndX - touchStartX > 60) {
+            this.prevSlide();
+          }
+        }, { passive: true });
+
+        const bindBtn = (id, fn) => {
+          const el = document.getElementById(id);
+          if (el) el.addEventListener('click', (e) => { e.stopPropagation(); fn(); });
+        };
+
+        bindBtn('btn-prev', () => this.prevSlide());
+        bindBtn('btn-next', () => this.nextSlide());
+        bindBtn('btn-fullscreen', () => this.toggleFullscreen());
+        bindBtn('btn-overview', () => this.toggleOverview());
+        bindBtn('btn-print', () => window.print());
+        bindBtn('btn-close-overview', () => this.toggleOverview(false));
+      }
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      window.presenter = new DuocPresenterV2();
+    });
+  </script>
+</body>
+</html>
